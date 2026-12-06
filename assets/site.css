@@ -132,6 +132,28 @@ nav.main a.cta{margin-left:6px;padding:10px 14px}
 .booking-embed .ph-tag{display:inline-block;background:#fff3cd;color:#664d03;border:1px solid #e0c36a;font-size:.72rem;font-weight:500;letter-spacing:.08em;padding:3px 10px;margin-bottom:10px}
 .booking-alt{background:#fff;border:1px solid #e4e9ee;border-top:4px solid #7ec723;padding:28px;border-radius:4px}
 .booking-alt .btns{margin:14px 0}
+/* Equal-size stacked button groups (Call / Apply and similar pairs) */
+.booking-alt .btns,
+.btns.stack{
+  display:grid;
+  grid-template-columns:minmax(0,340px);
+  justify-content:center;
+  justify-items:stretch;
+  gap:14px;
+}
+.booking-alt .btns .btn,
+.btns.stack .btn{
+  width:100%;
+  text-align:center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:52px;
+}
+@media(max-width:600px){
+  .booking-alt .btns,
+  .btns.stack{grid-template-columns:1fr}
+}
 @media(max-width:900px){.booking{grid-template-columns:1fr}}
 @media(max-width:900px){.grid2.photo-copy.wide{grid-template-columns:1fr;gap:28px}.grid2.photo-copy.wide>div:last-child{position:static}}
 .cta-band .eyebrow,.page-hero .eyebrow{color:#d6f0b0}
@@ -186,8 +208,7 @@ footer.site ul.two{columns:2;column-gap:28px;margin:0}footer.site ul.two li{brea
  footer.site .cols:not(.cols3) .fprog ul.two{columns:3}
 }
 @media(max-width:900px){footer.site .cols,footer.site .cols.cols3{grid-template-columns:1fr!important;gap:28px}footer.site ul.two{columns:1}}
-/* Hover lift for tiles (Dec 5, 2026) */
-.card,.rel-card{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
-.card:hover,.card:focus-within{transform:translateY(-6px);box-shadow:0 14px 30px rgba(21,56,92,.16);border-color:#3d96d9}
+/* Hover lift for clickable tiles only (Dec 5, 2026). Plain .card info tiles have no link, so no hover effect, per George. */
+.rel-card{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
 .rel-card:hover,.rel-card:focus-visible{transform:translateY(-6px);box-shadow:0 14px 30px rgba(21,56,92,.16)}
-@media (prefers-reduced-motion:reduce){.card,.rel-card{transition:none}.card:hover,.card:focus-within,.rel-card:hover,.rel-card:focus-visible{transform:none}}
+@media (prefers-reduced-motion:reduce){.rel-card{transition:none}.rel-card:hover,.rel-card:focus-visible{transform:none}}
