@@ -78,7 +78,7 @@ footer.site ul{list-style:none;margin:0;padding:0}footer.site li{margin:.3em 0}
 @media(max-width:900px){
  .hero .wrap,.grid2,.grid2.photo-copy{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}footer.site .cols{grid-template-columns:1fr!important}
 .brand img{width:72px}.hero{padding:48px 0 56px}section.block{padding:48px 0}
- .portrait{max-width:320px}
+ .portrait{max-width:320px;margin-left:auto;margin-right:auto;justify-self:center}
 }
 @media(max-width:480px){.btn{width:100%;text-align:center}.topbar .wrap{justify-content:center;text-align:center}}
 
