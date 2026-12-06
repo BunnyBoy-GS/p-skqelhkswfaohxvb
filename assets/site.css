@@ -128,10 +128,9 @@ nav.main a.cta{margin-left:6px;padding:10px 14px}
 @media(max-width:900px){.calc{grid-template-columns:1fr}.calc .fgrid{grid-template-columns:1fr}}
 /* booking */
 .booking{display:grid;grid-template-columns:1fr 1fr;gap:26px;max-width:1000px;margin:0 auto}
-.booking-embed{border:2px dashed #7a8794;background:#fff;padding:28px;text-align:center;border-radius:4px;position:relative}
-.booking-embed .ph-tag{display:inline-block;background:#fff3cd;color:#664d03;border:1px solid #e0c36a;font-size:.72rem;font-weight:500;letter-spacing:.08em;padding:3px 10px;margin-bottom:10px}
-.booking-alt{background:#fff;border:1px solid #e4e9ee;border-top:4px solid #7ec723;padding:28px;border-radius:4px}
-.booking-alt .btns{margin:14px 0}
+.booking-embed,.booking-alt{background:#fff;border:1px solid #e4e9ee;border-top:4px solid #7ec723;padding:28px;border-radius:4px}
+.booking-embed{text-align:center;position:relative}
+.booking-embed .btns,.booking-alt .btns{margin:14px 0}
 /* Equal-size stacked button groups (Call / Apply and similar pairs) */
 .booking-alt .btns,
 .btns.stack{

@@ -1,3 +1,4 @@
-# PRE-LAUNCH: everything blocked. Set NOINDEX=False in config.py and rebuild at launch.
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://georgeseeley.com/sitemap.xml
