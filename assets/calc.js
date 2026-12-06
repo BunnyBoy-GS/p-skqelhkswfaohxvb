@@ -1,5 +1,5 @@
 /* Client-side estimate tools. Nothing is sent anywhere: all math runs in the browser.
-   No default rate is provided; every rate is entered by the user. */
+   Fields start with clearly labeled EXAMPLE values (including an example rate, not a quoted or current rate). The visitor can change any of them. */
 (function(root){
   'use strict';
   // ---- core math ----
@@ -77,73 +77,59 @@
   root.PLCalc=API;
 
   // ---- UI wiring (browser only) ----
+  // The results panels are rendered in the page HTML (labels + dashes + fine print); this code only fills in the values and the status line,
+  // so a panel never collapses to a placeholder: missing or invalid input shows dashes in the same layout.
   if(typeof document==='undefined') return;
   var usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
   var usd2=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
   function $(id){return document.getElementById(id);}
   function val(id){var el=$(id); if(!el) return NaN; var v=String(el.value).replace(/[$,%\s,]/g,''); return v===''?NaN:parseFloat(v);}
   function opt(id){var v=val(id); return isNaN(v)?0:v;}
-  function row(label,value,strong){return '<div class="res-row'+(strong?' strong':'')+'"><span>'+label+'</span><b>'+value+'</b></div>';}
-  function show(id,htmlStr,isErr){var el=$(id); el.className='results'+(isErr?' err':''); el.innerHTML=htmlStr;}
-  function need(id,fields){
-    for(var i=0;i<fields.length;i++){ if(isNaN(val(fields[i][0]))){ show(id,'<p class="hint">Enter '+fields[i][1]+' to see an estimate.</p>'); return false; } }
-    return true;
+  var OK='Results update as you type.';
+  function setRes(id,vals,status,isErr){
+    var el=$(id), bs=el.querySelectorAll('.res-row b'), h=el.querySelector('.hint');
+    for(var i=0;i<bs.length;i++) bs[i].textContent=(vals&&vals[i]!=null)?vals[i]:'\u2014';
+    h.textContent=status; el.classList.toggle('err',!!isErr);
   }
-  var NOTE='<p class="fine">Estimate only, not a loan offer or approval. Results use only the numbers you enter.</p>';
-
+  function missing(fields){
+    for(var i=0;i<fields.length;i++){ if(isNaN(val(fields[i][0]))) return 'Enter '+fields[i][1]+' to see an estimate.'; }
+    return null;
+  }
   function runPayment(){
-    if(!need('res-pay',[['pay-price','a home price'],['pay-down','a down payment'],['pay-rate','an interest rate']])) return;
+    var m=missing([['pay-price','a home price'],['pay-down','a down payment'],['pay-rate','an interest rate']]);
+    if(m) return setRes('res-pay',null,m);
     var r=calcPayment({price:val('pay-price'),down:val('pay-down'),rate:val('pay-rate'),years:val('pay-term'),
       taxYear:opt('pay-tax'),insYear:opt('pay-ins'),hoa:opt('pay-hoa'),mi:opt('pay-mi')});
-    if(r.error) return show('res-pay','<p class="hint">'+r.error+'</p>',true);
-    show('res-pay',
-      row('Estimated total monthly payment',usd2.format(r.total),true)+
-      row('Principal &amp; interest',usd2.format(r.pi))+row('Property taxes',usd2.format(r.tax))+
-      row('Homeowners insurance',usd2.format(r.ins))+row('HOA dues',usd2.format(r.hoa))+row('Mortgage insurance',usd2.format(r.mi))+
-      row('Loan amount',usd.format(r.loan))+row('Loan-to-value',r.ltv.toFixed(1)+'%')+
-      row('Total interest over the full term',usd.format(r.totalInterest))+NOTE);
+    if(r.error) return setRes('res-pay',null,r.error,true);
+    setRes('res-pay',[usd2.format(r.total),usd2.format(r.pi),usd2.format(r.tax),usd2.format(r.ins),usd2.format(r.hoa),usd2.format(r.mi),
+      usd.format(r.loan),r.ltv.toFixed(1)+'%',usd.format(r.totalInterest)],OK);
   }
   function runAfford(){
-    if(!need('res-aff',[['aff-income','your gross monthly income'],['aff-debts','your monthly debt payments (0 if none)'],['aff-dti','a debt-to-income percentage'],['aff-rate','an interest rate']])) return;
+    var m=missing([['aff-income','your gross monthly income'],['aff-debts','your monthly debt payments (0 if none)'],['aff-dti','a debt-to-income percentage'],['aff-rate','an interest rate']]);
+    if(m) return setRes('res-aff',null,m);
     var r=calcAfford({income:val('aff-income'),debts:val('aff-debts'),dti:val('aff-dti'),rate:val('aff-rate'),years:val('aff-term'),
       down:opt('aff-down'),taxIns:opt('aff-taxins'),hoa:opt('aff-hoa'),mi:opt('aff-mi')});
-    if(r.error) return show('res-aff','<p class="hint">'+r.error+'</p>',true);
-    show('res-aff',
-      row('Rough price range ceiling',usd.format(r.price),true)+
-      row('Maximum monthly housing budget',usd2.format(r.maxTotal))+
-      row('Left for principal &amp; interest',usd2.format(r.maxPI))+
-      row('Supportable loan amount',usd.format(r.loan))+
-      '<p class="fine">This is a rough budget based on the debt-to-income percentage you chose. Actual qualification depends on the program, credit, income documentation, assets, and the property. Taxes, insurance, HOA, and mortgage insurance are the fixed monthly amounts you entered.</p>'+NOTE);
+    if(r.error) return setRes('res-aff',null,r.error,true);
+    setRes('res-aff',[usd.format(r.price),usd2.format(r.maxTotal),usd2.format(r.maxPI),usd.format(r.loan)],OK);
   }
   function runRefi(){
-    if(!need('res-refi',[['refi-balance','your current loan balance'],['refi-curpi','your current monthly principal &amp; interest'],['refi-rem','years remaining on your current loan'],['refi-rate','a new interest rate'],['refi-term','a new term'],['refi-closing','estimated closing costs (0 if none)']])) return;
+    var m=missing([['refi-balance','your current loan balance'],['refi-curpi','your current monthly principal & interest'],['refi-rem','years remaining on your current loan'],['refi-rate','a new interest rate'],['refi-term','a new loan term'],['refi-closing','estimated closing costs (0 if none)']]);
+    if(m) return setRes('res-refi',null,m);
     var r=calcRefi({balance:val('refi-balance'),curPI:val('refi-curpi'),remYears:val('refi-rem'),newRate:val('refi-rate'),newYears:val('refi-term'),
       closing:val('refi-closing'),rollIn:$('refi-roll').checked});
     var be=r.breakEvenMonths===null?'No monthly savings at these numbers':(r.breakEvenMonths.toFixed(0)+' months ('+(r.breakEvenMonths/12).toFixed(1)+' years)');
     var cmp=r.diff>=0?('Total payments are about '+usd.format(r.diff)+' lower with the refinance'):('Total payments are about '+usd.format(-r.diff)+' higher with the refinance');
-    show('res-refi',
-      row('New monthly principal &amp; interest',usd2.format(r.newPI),true)+
-      row('Change in monthly P&amp;I',(r.savings>=0?'-':'+')+usd2.format(Math.abs(r.savings)))+
-      row('Break-even on closing costs',be)+
-      row('New loan amount',usd.format(r.newLoan))+
-      row('Total payments if you keep your loan',usd.format(r.keepTotal))+
-      row('Total payments with the refinance',usd.format(r.refiTotal))+
-      '<p class="fine">'+cmp+' over the full terms entered. This does not account for taxes, escrow, how long you will keep the loan, changes in term length, or the time value of money. Closing costs are your own estimate.</p>'+NOTE);
+    setRes('res-refi',[usd2.format(r.newPI),(r.savings>=0?'-':'+')+usd2.format(Math.abs(r.savings)),be,usd.format(r.newLoan),usd.format(r.keepTotal),usd.format(r.refiTotal)],cmp+' over the full terms entered.');
   }
   function runRentBuy(){
-    if(!need('res-rb',[['rb-rent','your monthly rent'],['rb-price','a home price'],['rb-down','a down payment'],['rb-rate','an interest rate'],['rb-years','how many years you would stay']])) return;
+    var m=missing([['rb-rent','your monthly rent'],['rb-price','a home price'],['rb-down','a down payment'],['rb-rate','an interest rate'],['rb-years','how many years you would stay']]);
+    if(m) return setRes('res-rb',null,m);
     var r=calcRentBuy({rent:val('rb-rent'),rentGrowth:opt('rb-rentg'),price:val('rb-price'),down:val('rb-down'),rate:val('rb-rate'),years:val('rb-term'),
       taxYear:opt('rb-tax'),insYear:opt('rb-ins'),hoa:opt('rb-hoa'),maintPct:opt('rb-maint'),appreciation:opt('rb-appr'),sellPct:opt('rb-sell'),
       closing:opt('rb-closing'),stayYears:val('rb-years')});
-    if(r.error) return show('res-rb','<p class="hint">'+r.error+'</p>',true);
+    if(r.error) return setRes('res-rb',null,r.error,true);
     var msg=r.diff>=0?('Over '+r.N+' years, owning comes out about '+usd.format(r.diff)+' lower in net cost than renting, using your assumptions.'):('Over '+r.N+' years, renting comes out about '+usd.format(-r.diff)+' lower in cost than owning, using your assumptions.');
-    show('res-rb',
-      row('Total rent paid',usd.format(r.rent),true)+
-      row('Net cost of owning (after sale proceeds)',usd.format(r.ownNet),true)+
-      row('Monthly principal &amp; interest',usd2.format(r.pi))+
-      row('Assumed home value at the end',usd.format(r.value))+
-      row('Estimated cash back at sale, after costs and loan payoff',usd.format(r.proceeds))+
-      '<p class="fine">'+msg+' Leave optional boxes blank to treat them as zero. This simple comparison ignores what your down payment could earn elsewhere, tax effects, and market changes, so treat it as one input, not a recommendation.</p>'+NOTE);
+    setRes('res-rb',[usd.format(r.rent),usd.format(r.ownNet),usd2.format(r.pi),usd.format(r.value),usd.format(r.proceeds)],msg);
   }
   var wiring=[['pay',runPayment],['aff',runAfford],['refi',runRefi],['rb',runRentBuy]];
   wiring.forEach(function(w){
