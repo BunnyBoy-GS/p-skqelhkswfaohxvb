@@ -211,3 +211,18 @@ footer.site ul.two{columns:2;column-gap:28px;margin:0}footer.site ul.two li{brea
 .rel-card{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
 .rel-card:hover,.rel-card:focus-visible{transform:translateY(-6px);box-shadow:0 14px 30px rgba(21,56,92,.16)}
 @media (prefers-reduced-motion:reduce){.rel-card{transition:none}.rel-card:hover,.rel-card:focus-visible{transform:none}}
+/* ===== Cookie notice (Google Analytics consent, Dec 10, 2026). Hidden unless <html> has ck-show (no saved choice). ===== */
+.cookie-bar{display:none}
+html.ck-show .cookie-bar{display:block}
+.cookie-bar{position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;color:var(--text);border-top:4px solid var(--green);box-shadow:0 -6px 24px rgba(10,26,42,.18);font-size:.92rem;line-height:1.5;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.cookie-bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap}
+.cookie-bar p{margin:0;flex:1 1 420px}
+.cookie-btns{display:flex;gap:10px;flex:0 0 auto}
+.ck-btn{font:500 .92rem 'Poppins',Arial,sans-serif;min-height:44px;min-width:96px;padding:8px 20px;cursor:pointer;background:var(--blue-btn);color:#fff;border:2px solid var(--blue-btn)}
+.ck-btn:hover{background:var(--blue-dk);border-color:var(--blue-dk)}
+.ck-btn.ck-no{background:#fff;color:var(--navy);border-color:var(--navy)}
+.ck-btn.ck-no:hover{background:var(--bg)}
+.ck-btn:focus-visible{outline:3px solid #7ec723;outline-offset:2px}
+/* Lift the chat bubble above the notice so they never overlap (phones included). */
+html.ck-show .chat{bottom:calc(var(--ck-h,64px) + 12px + env(safe-area-inset-bottom,0px))}
+html.ck-show footer.site{padding-bottom:calc(84px + var(--ck-h,64px))}

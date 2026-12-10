@@ -19,6 +19,22 @@
     }
   }
 
+  /* ---- cookie notice (Google Analytics consent, Dec 10, 2026) ---- */
+  var ck = d.getElementById('cookie-bar');
+  if (ck) {
+    var sizeCk = function () { if (h.classList.contains('ck-show')) h.style.setProperty('--ck-h', ck.offsetHeight + 'px'); };
+    sizeCk();
+    window.addEventListener('resize', sizeCk);
+    ck.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-ck]') : null;
+      if (!b) return;
+      var v = b.getAttribute('data-ck') === 'granted' ? 'granted' : 'denied';
+      try { localStorage.setItem('gs-analytics-consent', v); } catch (err) {}
+      if (typeof window.gtag === 'function') window.gtag('consent', 'update', { analytics_storage: v });
+      h.classList.remove('ck-show');
+    });
+  }
+
   /* ---- motion ---- */
   if (!h.classList.contains('js') || !('IntersectionObserver' in window)) { h.classList.add('motion-off'); return; }
   var HERO = '.hero .wrap > div > *, .hero .wrap > aside, .page-hero .wrap > *';
