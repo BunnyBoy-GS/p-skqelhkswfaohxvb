@@ -181,19 +181,20 @@
 
   // Comparison loan selection: 'conv' | 'fha' | 'va'. Returns canonical order, defaults to all 3.
   var CMP_LOANS=['conv','fha','va'];
+  var CMP_DEFAULT=['conv','fha']; // Dec 19, 2026: VA unchecked by default (George)
   var CMP_LOAN_ALIASES={conv:'conv', conventional:'conv', fha:'fha', va:'va'};
   function parseLoans(v){
-    if(v==null||String(v).trim()==='') return CMP_LOANS.slice();
+    if(v==null||String(v).trim()==='') return CMP_DEFAULT.slice();
     var want={};
     String(v).toLowerCase().split(/[,+|\s]+/).forEach(function(t){
       t=t.trim(); if(CMP_LOAN_ALIASES[t]) want[CMP_LOAN_ALIASES[t]]=1;
     });
     var out=CMP_LOANS.filter(function(k){ return want[k]; });
-    return out.length ? out : CMP_LOANS.slice();
+    return out.length ? out : CMP_DEFAULT.slice();
   }
   function loansParam(list){
     var sel=CMP_LOANS.filter(function(k){ return list&&list.indexOf(k)>=0; });
-    return (sel.length===0||sel.length===CMP_LOANS.length) ? '' : sel.join(',');
+    return (sel.length===0||sel.join(',')===CMP_DEFAULT.join(',')) ? '' : sel.join(',');
   }
 
   function sanitizeText(str, maxLen){
@@ -384,9 +385,9 @@
 
   var CMP_NAMES={conv:'Conventional', fha:'FHA', va:'VA'};
   function selectedLoans(){
-    if(!$('cmp-show-conv')) return CMP_LOANS.slice();
+    if(!$('cmp-show-conv')) return CMP_DEFAULT.slice();
     var sel=CMP_LOANS.filter(function(k){ var c=$('cmp-show-'+k); return c&&c.checked; });
-    return sel.length ? sel : CMP_LOANS.slice();
+    return sel.length ? sel : CMP_DEFAULT.slice();
   }
   function applyLoanVisibility(){
     var sel=selectedLoans();

@@ -385,3 +385,32 @@ footer.site .ga-opt-btn:focus-visible{outline:2px solid #7ec723;outline-offset:2
  .cmp-tile b{font-size:.92rem}
  .cmp-card-row{font-size:.84rem;padding:8px 12px}
 }
+
+/* ===== Dec 19, 2026 comparison results: match gray .results answer panels (bold navy Montserrat values) ===== */
+/* desktop table: sit directly on the gray results surface, no white inner box */
+.cmp-table{background:transparent;border:0;font-family:'Poppins',Arial,sans-serif}
+.cmp-table th,.cmp-table td{border-bottom:1px solid #e4e9ee;padding:9px 12px}
+.cmp-table thead th{background:transparent;color:#15385c;font-family:'Montserrat',sans-serif;font-weight:700;font-size:.95rem;border-bottom:2px solid #d5dee6}
+.cmp-table thead th:first-child{background:transparent;color:#5b6770;font-family:'Poppins',Arial,sans-serif;font-weight:500}
+.cmp-table td:first-child,.cmp-table tbody td:first-child{background:transparent;color:#5b6770;font-weight:300;box-shadow:none}
+.cmp-table td:not(:first-child){font-family:'Montserrat',sans-serif;font-weight:700;color:#112e4b;font-size:.95rem}
+.cmp-table tr.strong td{background:#e9f1f8}
+.cmp-table tr.strong td:first-child{background:#e9f1f8;color:#112e4b;font-family:'Poppins',Arial,sans-serif;font-weight:500;font-size:.95rem}
+.cmp-table tr.strong td:not(:first-child){font-family:'Montserrat',sans-serif;font-weight:700;color:#112e4b;font-size:1.3rem}
+/* mobile summary strip */
+.cmp-tile{background:#fff;border:1px solid #e4e9ee;border-top:3px solid #3d96d9}
+.cmp-tile-name{color:#5b6770;font-weight:400}
+.cmp-tile b{font-family:'Montserrat',sans-serif;font-weight:700;color:#112e4b;font-size:1.05rem}
+.cmp-tile.lowest{background:#f3f9ea;border-color:#b9e08a;border-top-color:#7ec723}
+.cmp-tile.lowest b{color:#112e4b}
+/* mobile stacked cards */
+.cmp-card{background:transparent;border:1px solid #e4e9ee}
+.cmp-card-head{background:#15385c}
+.cmp-card-name{font-family:'Montserrat',sans-serif;font-weight:700}
+.cmp-card-total b{font-family:'Montserrat',sans-serif;font-weight:700;font-size:1.2rem;color:#fff}
+.cmp-card-row{border-bottom:1px solid #e4e9ee}
+.cmp-card-row dt{color:#5b6770;font-weight:300}
+.cmp-card-row dd{font-family:'Montserrat',sans-serif;font-weight:700;color:#112e4b;font-size:.95rem}
+.cmp-card-row.strong{background:#e9f1f8}
+.cmp-card-row.strong dt{color:#112e4b;font-weight:500}
+.cmp-card-row.strong dd{font-family:'Montserrat',sans-serif;font-weight:700;color:#112e4b;font-size:1.25rem}
