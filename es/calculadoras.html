@@ -26,7 +26,7 @@
 <link rel="icon" href="../assets/img/BlueWhiteFavicon.png">
 <link rel="preload" href="../assets/fonts/font-5a0c41a5.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/font-73509053.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=20261219f">
+<link rel="stylesheet" href="../assets/site.css?v=20261219g">
 
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
 gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'granted'});
@@ -336,9 +336,12 @@ gtag('js',new Date());gtag('config',ID,{'anonymize_ip':true})}})();</script>
 <label for="ab-hoa">HOA mensual ($ opcional)<input type="text" inputmode="decimal" id="ab-hoa" placeholder="ej. 50" autocomplete="off"></label>
 <label for="ab-rent">Renta mensual ($ para DSCR)<input type="text" inputmode="decimal" id="ab-rent" placeholder="ej. 3200" autocomplete="off"></label>
 <label for="ab-campaign">Etiqueta de campaña (opcional)<input type="text" id="ab-campaign" placeholder="ej. casa-abierta" autocomplete="off"></label>
+<label for="ab-prop">Etiqueta de propiedad / oferta (opcional)<input type="text" id="ab-prop" maxlength="80" placeholder="ej. 456 Oak St o Precalificación" autocomplete="off"></label>
 </div>
 <p class="note" id="ab-banner-preview" style="margin:12px 0 0"></p>
 <div class="ab-out"><input type="text" id="ab-output" readonly aria-label="Enlace de calculadora generado para el agente"><button type="button" class="calc-btn primary" id="ab-copy">Copiar enlace para agente</button></div>
+<div class="ab-qr-row"><button type="button" class="calc-btn" id="ab-qr">Descargar QR para volante (PNG)</button></div>
+<div class="ab-qr-preview" id="ab-qr-preview" hidden><canvas id="ab-qr-canvas" width="640" height="640" role="img" aria-label="Código QR del enlace generado"></canvas><p class="note" id="ab-qr-status" style="margin:8px 0 4px"></p><p class="ab-qr-url" id="ab-qr-url"></p><a class="calc-btn primary" id="ab-qr-download" download="flyer-qr.png" href="#">Guardar QR en PNG</a></div>
 </div>
 </details>
 
@@ -377,7 +380,8 @@ gtag('js',new Date());gtag('config',ID,{'anonymize_ip':true})}})();</script>
 </div>
 
 </div></section>
-<script src="../assets/calc.js?v=20261219f" defer><\/script>
+<script src="../assets/qr.js?v=20261219g" defer></script>
+<script src="../assets/calc.js?v=20261219g" defer></script>
 </main>
 <footer class="site"><div class="wrap">
 <div class="cols cols3">
