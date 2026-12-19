@@ -45,7 +45,7 @@
 <link rel="icon" href="assets/img/BlueWhiteFavicon.png">
 <link rel="preload" href="assets/fonts/font-5a0c41a5.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/font-73509053.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=20261219c">
 <script type="application/ld+json">{
  "@context": "https://schema.org",
  "@type": "BreadcrumbList",
@@ -344,7 +344,7 @@ gtag('js',new Date());gtag('config',ID,{'anonymize_ip':true})}})();</script>
 <summary>For Real Estate Agents: Build a Custom Link for Your Buyer</summary>
 <div class="ab-body">
 <p class="note" style="margin:0 0 14px">Enter your name and optional property details to create a pre-filled calculator link with a co-branded banner for your buyer. Never put buyer personal info in a link.</p>
-<div class="fgrid">
+<div class="ab-grid">
 <label for="ab-name">Your name (Agent)<input type="text" id="ab-name" placeholder="e.g. Fanny Arends" autocomplete="off"></label>
 <label for="ab-calc">Calculator to open<select id="ab-calc"><option value="pay">Monthly payment</option><option value="cmp">Conv vs FHA vs VA</option><option value="dscr">DSCR / Investor</option><option value="aff">Affordability</option><option value="rb">Rent vs buy</option></select></label>
 <label for="ab-price">Property price ($ optional)<input type="text" inputmode="decimal" id="ab-price" placeholder="e.g. 450000" autocomplete="off"></label>
@@ -361,19 +361,19 @@ gtag('js',new Date());gtag('config',ID,{'anonymize_ip':true})}})();</script>
 <div class="lead-card" id="lead-capture">
 <h2>Want exact numbers for this scenario? Send it to George</h2>
 <p class="lead-sub">Share your calculator scenario directly with George Seeley (NMLS #182933) for real rate options and a custom quote. No credit pull required.</p>
-<form id="lead-form" data-endpoint="https://calc-lead-capture.georgeseeley.workers.dev/lead" novalidate>
-<div class="fgrid">
-<label for="lead-calc" class="full">Scenario to attach<select id="lead-calc">
+<form id="lead-form" class="lead-form" data-endpoint="https://calc-lead-capture.georgeseeley.workers.dev/lead" novalidate>
+<div class="lead-grid">
+<label for="lead-name">Your name *<input type="text" id="lead-name" name="name" required autocomplete="name" placeholder="First and last name"></label>
+<label for="lead-email">Email address *<input type="email" id="lead-email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
+<label for="lead-phone">Phone (optional)<input type="tel" id="lead-phone" name="phone" autocomplete="tel" placeholder="(520) 555-1234"></label>
+<label for="lead-calc">Scenario to attach<select id="lead-calc">
 <option value="pay">Monthly Payment</option><option value="dscr">DSCR / Investor Cash Flow</option><option value="cmp">Side-by-Side Comparison (Conv vs FHA vs VA)</option>
 <option value="aff">Affordability</option><option value="refi">Refinance Break-Even</option><option value="rb">Rent vs Buy</option>
 </select></label>
 <div class="lead-preview full" id="lead-summary-preview" aria-live="polite"></div>
-<label for="lead-name">Your name *<input type="text" id="lead-name" name="name" required autocomplete="name" placeholder="First and last name"></label>
-<label for="lead-email">Email address *<input type="email" id="lead-email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
-<label for="lead-phone">Phone (optional)<input type="tel" id="lead-phone" name="phone" autocomplete="tel" placeholder="(520) 555-1234"></label>
-<label for="lead-notes">Notes or questions (optional)<textarea id="lead-notes" name="notes" placeholder="Property address, timeline, credit range, or questions..."></textarea></label>
+<label for="lead-notes" class="full">Notes or questions (optional)<textarea id="lead-notes" name="notes" placeholder="Property address, timeline, credit range, or questions..."></textarea></label>
 </div>
-<div class="lead-honey" aria-hidden="true"><label for="lead-company-website">Company website<input type="text" id="lead-company-website" name="company_website" tabindex="-1" autocomplete="off"></label></div>
+<div class="lead-honey" aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"><label for="lead-company-website">Company website<input type="text" id="lead-company-website" name="company_website" tabindex="-1" aria-hidden="true" autocomplete="off"></label></div>
 <input type="hidden" id="lead-scenario-input" name="scenario_summary">
 <input type="hidden" id="lead-active-calc" name="active_calc">
 <input type="hidden" id="lead-agent" name="agent">
@@ -381,7 +381,7 @@ gtag('js',new Date());gtag('config',ID,{'anonymize_ip':true})}})();</script>
 <input type="hidden" id="lead-utm-medium" name="utm_medium">
 <input type="hidden" id="lead-utm-campaign" name="utm_campaign">
 <input type="hidden" id="lead-page-url" name="page_url">
-<div class="btns" style="margin-top:16px"><button type="submit" class="btn" id="lead-submit">Send Scenario to George</button></div>
+<div class="lead-submit-row"><button type="submit" class="btn" id="lead-submit">Send Scenario to George</button></div>
 <p class="lead-status" id="lead-status" aria-live="polite"></p>
 <div class="lead-fallback" id="lead-fallback" hidden>
 <a id="lead-mailto" class="calc-btn primary" style="text-decoration:none" href="mailto:gseeley@plmnow.com">Open Pre-Filled Email to George</a>
@@ -403,7 +403,7 @@ gtag('js',new Date());gtag('config',ID,{'anonymize_ip':true})}})();</script>
 <p class="note">Booking a call does not start an application. This page does not collect or store any personal information.</p></div>
 </div></div></section>
 <section class="block"><div class="wrap"><h2 class="center" style="margin-bottom:28px">Next steps</h2><div class="rel-grid"><a class="rel-card" href="loan-programs.html"><strong>Loan Programs</strong><span>Compare the programs I can help with.</span></a><a class="rel-card" href="dscr-investor-loans.html"><strong>DSCR Investor Loans</strong><span>Qualify on rental cash flow instead of personal income.</span></a><a class="rel-card" href="faq.html"><strong>FAQ</strong><span>Answers to common questions.</span></a></div></div></section><section class="cta-band"><div class="wrap"><h2>Want the real numbers?</h2><p>These calculators give you a rough idea. A pre-approval or a quick call gets you numbers based on your actual situation.</p>
-<div class="btns"><a class="btn" href="https://prioritylendinghomeloans.mymortgage-online.com/loan-app/?siteId=2797885638&amp;lar=george&amp;workFlowId=126188" target="_blank" rel="noopener">Get Pre-Approved</a><a class="btn ghost" href="tel:5209779775">Call 520-977-9775</a><a class="btn ghost" href="https://bookings.cloud.microsoft/bookwithme/user/f88b895638ec4ed3861300f0024ee538@plmnow.com/meetingtype/JWhEvWxzg02gy2_48STqYw2?anonymous&amp;ismsaljsauthenabled&amp;ep=mLinkFromTile" target="_blank" rel="noopener">Book a call</a></div></div></section><script src="assets/calc.js" defer></script></main>
+<div class="btns"><a class="btn" href="https://prioritylendinghomeloans.mymortgage-online.com/loan-app/?siteId=2797885638&amp;lar=george&amp;workFlowId=126188" target="_blank" rel="noopener">Get Pre-Approved</a><a class="btn ghost" href="tel:5209779775">Call 520-977-9775</a><a class="btn ghost" href="https://bookings.cloud.microsoft/bookwithme/user/f88b895638ec4ed3861300f0024ee538@plmnow.com/meetingtype/JWhEvWxzg02gy2_48STqYw2?anonymous&amp;ismsaljsauthenabled&amp;ep=mLinkFromTile" target="_blank" rel="noopener">Book a call</a></div></div></section><script src="assets/calc.js?v=20261219c" defer></script></main>
 <footer class="site"><div class="wrap">
 <div class="cols">
 <div class="fcol"><p class="fh">George Seeley</p><p>Senior Mortgage Consultant<br>NMLS #182933<br>Licensed in Arizona and Texas</p>
