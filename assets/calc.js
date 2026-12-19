@@ -463,13 +463,38 @@
     return {};
   }
 
-  function copyText(text, btn, doneLabel){
-    var orig=btn?btn.textContent:'';
+  var CHECK_SVG='<svg class="copy-ico" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#2c7a1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var toastEl=null, toastTimer=null;
+  function showToast(msg){
+    if(!toastEl){
+      toastEl=document.createElement('div');
+      toastEl.className='copy-toast';
+      toastEl.setAttribute('role','status');
+      toastEl.setAttribute('aria-live','polite');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent='';
+    var tick=document.createElement('span'); tick.className='tick'; tick.textContent='\u2713';
+    toastEl.appendChild(tick);
+    toastEl.appendChild(document.createTextNode(msg));
+    // restart transition if a previous toast is still visible
+    toastEl.classList.remove('show');
+    void toastEl.offsetWidth;
+    toastEl.classList.add('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ toastEl.classList.remove('show'); }, 2500);
+  }
+  function copyText(text, btn, doneLabel, toastMsg){
+    if(btn&&!btn.getAttribute('data-orig-html')) btn.setAttribute('data-orig-html', btn.innerHTML);
     function ok(){
-      if(!btn) return;
-      btn.textContent=doneLabel||'Link copied!';
-      btn.classList.add('copied');
-      setTimeout(function(){ btn.textContent=orig; btn.classList.remove('copied'); }, 2200);
+      if(navigator&&typeof navigator.vibrate==='function'){ try{ navigator.vibrate(30); }catch(_){} }
+      if(btn){
+        btn.innerHTML=CHECK_SVG+'<span>'+(doneLabel||'Link copied!')+'</span>';
+        btn.classList.add('copied');
+        if(btn._copyTimer) clearTimeout(btn._copyTimer);
+        btn._copyTimer=setTimeout(function(){ btn.innerHTML=btn.getAttribute('data-orig-html'); btn.classList.remove('copied'); }, 2500);
+      }
+      showToast(toastMsg||'Link copied to clipboard');
     }
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(ok, function(){ fallbackCopy(text, ok); });
@@ -627,7 +652,7 @@
     var copyBtn=$('ab-copy');
     if(copyBtn) copyBtn.addEventListener('click', function(){
       updateAgentLink();
-      if($('ab-output')) copyText($('ab-output').value, copyBtn, 'Agent link copied!');
+      if($('ab-output')) copyText($('ab-output').value, copyBtn, 'Link copied!', 'Link copied to clipboard');
     });
     updateAgentLink();
   }
@@ -687,7 +712,7 @@
         var mailLink=$('lead-mailto');
         if(mailLink) mailLink.href='mailto:gseeley@plmnow.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(bodyTxt);
         var copyBtn=$('lead-copy-scenario');
-        if(copyBtn) copyBtn.onclick=function(){ copyText(subj+'\n\n'+bodyTxt, copyBtn, 'Scenario copied!'); };
+        if(copyBtn) copyBtn.onclick=function(){ copyText(subj+'\n\n'+bodyTxt, copyBtn, 'Copied!', 'Scenario copied to clipboard'); };
         if(status){ status.textContent='Direct web submit is not active yet — use one click below to email George with your numbers pre-filled:'; status.className='lead-status'; }
         if(fallback) fallback.hidden=false;
       }
@@ -735,7 +760,7 @@
     btn.addEventListener('click', function(){
       var key=btn.getAttribute('data-share-calc');
       var url=buildShareUrl('https://georgeseeley.com/calculators.html', key, getCalcValues(key), tracking);
-      copyText(url, btn, 'Link copied!');
+      copyText(url, btn, 'Link copied!', 'Link copied to clipboard');
     });
   });
 
@@ -751,4 +776,14 @@
 
   wireAgentBuilder();
   wireLeadForm();
+  (function(){
+    var wrap=document.querySelector('.cmp-table-wrap'); if(!wrap) return;
+    var hint=document.createElement('p');
+    hint.className='cmp-scroll-hint';
+    hint.textContent='Swipe the table sideways to see all three loans \u2192';
+    wrap.parentNode.insertBefore(hint, wrap);
+    function upd(){ hint.classList.toggle('show', wrap.scrollWidth>wrap.clientWidth+2); }
+    upd(); window.addEventListener('resize', upd);
+    document.querySelectorAll('[data-calc="cmp"] input,[data-calc="cmp"] select').forEach(function(el){ el.addEventListener('input', upd); el.addEventListener('change', upd); });
+  })();
 })(typeof window!=='undefined'?window:this);

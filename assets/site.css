@@ -272,3 +272,63 @@ footer.site .ga-opt-btn:focus-visible{outline:2px solid #7ec723;outline-offset:2
 .lead-fallback{margin-top:12px;padding:14px;background:#eef6fc;border:1px solid #b8d8f0;border-radius:4px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .lead-fallback[hidden]{display:none}
 @media(max-width:900px){.calc .fgrid3,.agent-builder .fgrid,.lead-card .fgrid{grid-template-columns:1fr}}
+
+/* ===== Dec 19, 2026 mobile balance fix: lead form, agent link builder, comparison table ===== */
+.agent-builder{padding:24px;margin:8px 0 32px}
+.lead-card{position:relative;padding:24px;margin:0 0 46px}
+.agent-builder .ab-grid,.lead-form .lead-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;align-items:start}
+.agent-builder .ab-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.agent-builder label,.lead-form label{display:flex;flex-direction:column;gap:6px;width:100%;font-size:.86rem;font-weight:500;color:#15385c}
+.agent-builder label input,.agent-builder label select,.agent-builder .ab-out input,
+.lead-form label input,.lead-form label select,.lead-form label textarea{display:block;width:100%;box-sizing:border-box;margin:0;padding:11px 12px;border:1px solid #b9c3cd;border-radius:4px;font:400 16px 'Poppins',sans-serif;background:#fff;color:#303030}
+.lead-form label textarea{min-height:96px;resize:vertical}
+.agent-builder label input:focus,.agent-builder label select:focus,.lead-form label input:focus,.lead-form label select:focus,.lead-form label textarea:focus{outline:3px solid #3d96d9;outline-offset:0;border-color:#2477b5}
+.agent-builder .ab-grid .full,.lead-form .lead-grid .full{grid-column:1/-1}
+.lead-form .lead-preview{margin:0;grid-column:1/-1}
+.agent-builder .ab-out input{flex:1 1 320px;background:var(--bg);font-size:15px}
+.lead-submit-row{margin-top:18px}
+.lead-submit-row .btn{display:block;width:100%;box-sizing:border-box;text-align:center;cursor:pointer}
+.lead-honey{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
+/* comparison table */
+.cmp-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cmp-table th:not(:first-child),.cmp-table td:not(:first-child){text-align:right;white-space:nowrap}
+@media(max-width:699px){
+ .agent-builder{padding:18px}
+ .lead-card{padding:18px}
+ .agent-builder .ab-grid,.lead-form .lead-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+ .agent-builder .ab-out{flex-direction:column}
+ .agent-builder .ab-out input{flex:1 1 auto}
+ .agent-builder .ab-out .calc-btn{width:100%}
+}
+@media(max-width:480px){
+ .cmp-table{font-size:.85rem;min-width:0}
+ .cmp-table th,.cmp-table td{padding:9px 8px}
+ .cmp-table td:first-child{white-space:normal}
+ .agent-builder summary{font-size:.98rem}
+}
+
+/* ===== Dec 19, 2026 copy feedback + compare overflow fix ===== */
+.calc form,.calc .results,.calc-wide form,.calc-wide .results{min-width:0;max-width:100%}
+.calc select,.calc input{min-width:0;max-width:100%}
+.cmp-table-wrap{max-width:100%}
+.cmp-scroll-hint{display:none;margin:0 0 6px;font-size:.78rem;color:#555;text-align:right}
+@media(max-width:480px){
+ .cmp-table{font-size:.8rem}
+ .cmp-table th,.cmp-table td{padding:8px 6px}
+ .cmp-table td:first-child,.cmp-table th:first-child{font-size:.78rem}
+ #res-cmp{padding:18px 12px}
+ .cmp-scroll-hint.show{display:block}
+}
+.calc-btn.copied{background:#2c7a1f!important;border-color:#2c7a1f!important;color:#fff!important;display:inline-flex;align-items:center;justify-content:center;gap:7px;animation:copy-pop .38s ease}
+.calc-btn .copy-ico{width:17px;height:17px;flex:0 0 17px}
+@keyframes copy-pop{0%{transform:scale(1)}45%{transform:scale(1.07)}100%{transform:scale(1)}}
+.copy-toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);background:#15385c;color:#fff;padding:11px 20px;border-radius:999px;font:500 .92rem 'Poppins',sans-serif;box-shadow:0 10px 28px rgba(10,26,42,.32);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:60;white-space:nowrap;max-width:calc(100vw - 32px)}
+.copy-toast.show{opacity:1;transform:translate(-50%,0)}
+.copy-toast .tick{color:#9be15d;font-weight:700;margin-right:6px}
+@media (prefers-reduced-motion:reduce){.calc-btn.copied{animation:none}.copy-toast{transition:none}}
+
+/* comparison table: keep row labels visible + readable header on phones */
+.cmp-table thead th:first-child{color:#fff}
+.cmp-table th:first-child,.cmp-table td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:2px 0 0 #e4e9ee}
+.cmp-table thead th:first-child{background:#112e4b}
+.cmp-table tr.strong td:first-child{background:#eef6fc}
