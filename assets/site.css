@@ -311,13 +311,11 @@ footer.site .ga-opt-btn:focus-visible{outline:2px solid #7ec723;outline-offset:2
 .calc form,.calc .results,.calc-wide form,.calc-wide .results{min-width:0;max-width:100%}
 .calc select,.calc input{min-width:0;max-width:100%}
 .cmp-table-wrap{max-width:100%}
-.cmp-scroll-hint{display:none;margin:0 0 6px;font-size:.78rem;color:#555;text-align:right}
 @media(max-width:480px){
  .cmp-table{font-size:.8rem}
  .cmp-table th,.cmp-table td{padding:8px 6px}
  .cmp-table td:first-child,.cmp-table th:first-child{font-size:.78rem}
  #res-cmp{padding:18px 12px}
- .cmp-scroll-hint.show{display:block}
 }
 .calc-btn.copied{background:#2c7a1f!important;border-color:#2c7a1f!important;color:#fff!important;display:inline-flex;align-items:center;justify-content:center;gap:7px;animation:copy-pop .38s ease}
 .calc-btn .copy-ico{width:17px;height:17px;flex:0 0 17px}
@@ -329,6 +327,61 @@ footer.site .ga-opt-btn:focus-visible{outline:2px solid #7ec723;outline-offset:2
 
 /* comparison table: keep row labels visible + readable header on phones */
 .cmp-table thead th:first-child{color:#fff}
-.cmp-table th:first-child,.cmp-table td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:2px 0 0 #e4e9ee}
 .cmp-table thead th:first-child{background:#112e4b}
 .cmp-table tr.strong td:first-child{background:#eef6fc}
+
+/* ===== Dec 19, 2026 comparison: product checkboxes, desktop table, mobile strip + stacked cards ===== */
+/* product checkboxes */
+.cmp-picks{border:0;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-width:0}
+.cmp-picks legend{float:left;width:100%;padding:0;margin:0 0 8px;font-size:.82rem;font-weight:500;color:#15385c}
+.cmp-pick{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;padding:8px 14px;border:1.5px solid #b9c3cd;border-radius:999px;background:#fff;cursor:pointer;font-size:.9rem!important;font-weight:500;color:#15385c!important;user-select:none}
+.cmp-pick input{width:17px;height:17px;margin:0;accent-color:#1d68a7;cursor:pointer}
+.cmp-pick:has(input:checked){border-color:#1d68a7;background:#eef6fc}
+.cmp-pick:has(input:focus-visible){outline:3px solid #3d96d9;outline-offset:1px}
+.cmp-pick-hint{flex-basis:100%;margin:2px 0 0;font-size:.8rem;color:#9b2418}
+.cmp-pick-hint[hidden]{display:none}
+/* per-program input groups */
+.cmp-prog{grid-column:span 1;display:flex;flex-direction:column;gap:12px;background:#f8fafb;border:1px solid var(--line);border-top:3px solid #3d96d9;border-radius:4px;padding:14px;min-width:0}
+.cmp-prog[hidden],[data-loan-group][hidden],[data-loan][hidden]{display:none!important}
+.cmp-prog-title{margin:0;font-family:'Montserrat',Arial,sans-serif;font-weight:700;color:#15385c;font-size:.95rem}
+.cmp-prog label.full{grid-column:auto}
+/* table typography matches the rest of the calculators (Poppins body) */
+.cmp-table{font-family:'Poppins',Arial,sans-serif;font-weight:300;min-width:0}
+.cmp-table thead th{font-family:'Poppins',Arial,sans-serif;font-weight:500}
+.cmp-table tr.strong td{font-family:'Poppins',Arial,sans-serif;font-weight:500}
+.cmp-table tr.strong td b{font-weight:500}
+.cmp-table th:first-child,.cmp-table td:first-child{position:static;box-shadow:none}
+.cmp-table-wrap{overflow-x:visible}
+/* desktop vs mobile views */
+.cmp-mobile-only{display:none}
+.cmp-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.cmp-strip:has(.cmp-tile:not([hidden]):nth-last-child(1)){}
+.cmp-tile{position:relative;background:#fff;border:1px solid var(--line);border-top:3px solid #3d96d9;border-radius:4px;padding:10px 6px 8px;text-align:center;min-width:0}
+.cmp-tile-name{display:block;font-size:.76rem;font-weight:500;color:#15385c;line-height:1.3}
+.cmp-tile b{display:block;font-family:'Poppins',Arial,sans-serif;font-weight:500;font-size:1rem;color:#112e4b;line-height:1.35;white-space:nowrap}
+.cmp-tile-badge{display:none;margin-top:3px;font-size:.64rem;font-weight:500;color:#2c5e08;background:#e7f6d5;border:1px solid #a9dc6b;border-radius:999px;padding:1px 6px;line-height:1.5}
+.cmp-tile.lowest{border-color:#7ec723;border-top-color:#7ec723;background:#f6fbef}
+.cmp-tile.lowest .cmp-tile-badge{display:inline-block}
+.cmp-cards{display:grid;gap:14px}
+.cmp-card{background:#fff;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.cmp-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#15385c;color:#fff;padding:10px 14px}
+.cmp-card-name{font-family:'Poppins',Arial,sans-serif;font-weight:500;font-size:.98rem}
+.cmp-card-total b{font-family:'Poppins',Arial,sans-serif;font-weight:500;font-size:1.12rem;color:#fff}
+.cmp-card-total small{font-size:.74rem;margin-left:2px;color:#d6e4f0}
+.cmp-card-rows{margin:0}
+.cmp-card-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:.88rem;align-items:baseline}
+.cmp-card-row:last-child{border-bottom:0}
+.cmp-card-row dt{margin:0;color:#303030;font-weight:400}
+.cmp-card-row dd{margin:0;text-align:right;color:#15385c;font-weight:500;overflow-wrap:anywhere}
+.cmp-card-row.strong{background:#eef6fc}
+.cmp-card-row.strong dt,.cmp-card-row.strong dd{font-weight:500;color:#112e4b}
+@media(max-width:719px){
+ .cmp-desktop-only{display:none!important}
+ .cmp-mobile-only{display:block}
+ #res-cmp{padding:18px 14px}
+ .cmp-prog{grid-column:1/-1}
+}
+@media(max-width:360px){
+ .cmp-tile b{font-size:.92rem}
+ .cmp-card-row{font-size:.84rem;padding:8px 12px}
+}

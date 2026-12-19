@@ -179,6 +179,23 @@
   };
   var CANON_CALC_PARAM={pay:'payment', dscr:'dscr', cmp:'compare', aff:'afford', refi:'refi', rb:'rentbuy'};
 
+  // Comparison loan selection: 'conv' | 'fha' | 'va'. Returns canonical order, defaults to all 3.
+  var CMP_LOANS=['conv','fha','va'];
+  var CMP_LOAN_ALIASES={conv:'conv', conventional:'conv', fha:'fha', va:'va'};
+  function parseLoans(v){
+    if(v==null||String(v).trim()==='') return CMP_LOANS.slice();
+    var want={};
+    String(v).toLowerCase().split(/[,+|\s]+/).forEach(function(t){
+      t=t.trim(); if(CMP_LOAN_ALIASES[t]) want[CMP_LOAN_ALIASES[t]]=1;
+    });
+    var out=CMP_LOANS.filter(function(k){ return want[k]; });
+    return out.length ? out : CMP_LOANS.slice();
+  }
+  function loansParam(list){
+    var sel=CMP_LOANS.filter(function(k){ return list&&list.indexOf(k)>=0; });
+    return (sel.length===0||sel.length===CMP_LOANS.length) ? '' : sel.join(',');
+  }
+
   function sanitizeText(str, maxLen){
     if(str==null) return '';
     var s=String(str)
@@ -226,7 +243,7 @@
         if(PII_KEYS[kl]) return;
         var v=values[k];
         if(v===undefined||v===null||String(v).trim()==='') return;
-        sp.set(kl, String(v).replace(/[$,%\s,]/g,''));
+        sp.set(kl, String(v).replace(kl==='loans'?/[\$%\s]/g:/[\$%,\s]/g,''));
       });
     }
     if(tracking){
@@ -246,7 +263,7 @@
     calcPayment:calcPayment, calcAfford:calcAfford, calcRefi:calcRefi, calcRentBuy:calcRentBuy,
     calcDSCR:calcDSCR, calcCompare:calcCompare,
     convPmiAnnualRate:convPmiAnnualRate, fhaAnnualMipRate:fhaAnnualMipRate, vaFundingFeeRate:vaFundingFeeRate,
-    sanitizeText:sanitizeText, slugify:slugify, parseShareParams:parseShareParams, buildShareUrl:buildShareUrl
+    parseLoans:parseLoans, loansParam:loansParam, sanitizeText:sanitizeText, slugify:slugify, parseShareParams:parseShareParams, buildShareUrl:buildShareUrl
   };
   if(typeof module!=='undefined'&&module.exports){ module.exports=API; }
   root.PLCalc=API;
@@ -365,13 +382,31 @@
     syncLeadSummary();
   }
 
+  var CMP_NAMES={conv:'Conventional', fha:'FHA', va:'VA'};
+  function selectedLoans(){
+    if(!$('cmp-show-conv')) return CMP_LOANS.slice();
+    var sel=CMP_LOANS.filter(function(k){ var c=$('cmp-show-'+k); return c&&c.checked; });
+    return sel.length ? sel : CMP_LOANS.slice();
+  }
+  function applyLoanVisibility(){
+    var sel=selectedLoans();
+    CMP_LOANS.forEach(function(k){
+      var on=sel.indexOf(k)>=0;
+      document.querySelectorAll('#compare [data-loan="'+k+'"], #compare [data-loan-group="'+k+'"]').forEach(function(el){ el.hidden=!on; });
+    });
+    document.querySelectorAll('#compare .cmp-prog').forEach(function(el){ /* keep values; hidden groups keep their inputs */ });
+  }
   function runCompare(){
-    var m=missing([['cmp-price','a home price'],['cmp-conv-down','Conventional down %'],['cmp-conv-rate','Conventional rate'],
-      ['cmp-fha-down','FHA down %'],['cmp-fha-rate','FHA rate'],['cmp-va-down','VA down %'],['cmp-va-rate','VA rate']]);
+    var sel=selectedLoans();
+    applyLoanVisibility();
+    var need=[['cmp-price','a home price']];
+    sel.forEach(function(k){ need.push(['cmp-'+k+'-down', CMP_NAMES[k]+' down %']); need.push(['cmp-'+k+'-rate', CMP_NAMES[k]+' rate']); });
+    var m=missing(need);
     var el=$('res-cmp'), h=el?el.querySelector('.hint'):null;
     function clearTable(msg,isErr){
       if(!el) return;
-      el.querySelectorAll('td[data-cell]').forEach(function(td){ td.textContent='\u2014'; });
+      el.querySelectorAll('[data-cell]').forEach(function(c){ c.textContent='\u2014'; });
+      el.querySelectorAll('.cmp-tile').forEach(function(t){ t.classList.remove('lowest'); });
       if(h) h.textContent=msg;
       el.classList.toggle('err',!!isErr);
       summaries.cmp=''; syncLeadSummary();
@@ -399,17 +434,20 @@
         cash: usd.format(obj.cashToClose)
       };
       Object.keys(map).forEach(function(k){
-        var cell=el.querySelector('td[data-cell="'+p+'-'+k+'"]');
-        if(cell) cell.textContent=map[k];
+        el.querySelectorAll('[data-cell="'+p+'-'+k+'"]').forEach(function(cell){ cell.textContent=map[k]; });
       });
     }
     fillCol('conv', r.conv); fillCol('fha', r.fha); fillCol('va', r.va);
+    // highlight lowest monthly payment among the checked loans (only when 2+ are shown)
+    var min=Math.min.apply(null, sel.map(function(k){ return r[k].total; }));
+    el.querySelectorAll('.cmp-tile').forEach(function(t){
+      var k=t.getAttribute('data-loan');
+      t.classList.toggle('lowest', sel.length>1 && sel.indexOf(k)>=0 && Math.abs(r[k].total-min)<0.005);
+    });
     el.classList.remove('err');
-    if(h) h.textContent='Side-by-side estimate using your example rates. FHA includes 1.75% financed UFMIP; VA includes financed funding fee unless exempt.';
+    if(h) h.textContent=(sel.length>1?'Side-by-side estimate':'Estimate')+' using your example rates. FHA includes 1.75% financed UFMIP; VA includes financed funding fee unless exempt.';
     summaries.cmp='Loan Comparison | Price: '+usd.format(val('cmp-price'))+' ('+val('cmp-term')+'yr, credit '+($('cmp-credit')?$('cmp-credit').value:'')+')'+
-      ' | Conv ('+r.conv.downPct+'% @ '+r.conv.rate+'%): '+usd2.format(r.conv.total)+'/mo'+
-      ' | FHA ('+r.fha.downPct+'% @ '+r.fha.rate+'%): '+usd2.format(r.fha.total)+'/mo'+
-      ' | VA ('+r.va.downPct+'% @ '+r.va.rate+'%): '+usd2.format(r.va.total)+'/mo';
+      sel.map(function(k){ return ' | '+CMP_NAMES[k].replace('Conventional','Conv')+' ('+r[k].downPct+'% @ '+r[k].rate+'%): '+usd2.format(r[k].total)+'/mo'; }).join('');
     syncLeadSummary();
   }
 
@@ -456,7 +494,7 @@
   function getCalcValues(key){
     if(key==='pay') return {price:rawVal('pay-price'),down:rawVal('pay-down'),rate:rawVal('pay-rate'),term:rawVal('pay-term'),tax:rawVal('pay-tax'),ins:rawVal('pay-ins'),hoa:rawVal('pay-hoa'),mi:rawVal('pay-mi')};
     if(key==='dscr') return {price:rawVal('dscr-price'),down:rawVal('dscr-down'),downmode:rawVal('dscr-down-mode'),rate:rawVal('dscr-rate'),term:rawVal('dscr-term'),rent:rawVal('dscr-rent'),tax:rawVal('dscr-tax'),ins:rawVal('dscr-ins'),hoa:rawVal('dscr-hoa'),reserve:rawVal('dscr-reserve')};
-    if(key==='cmp') return {price:rawVal('cmp-price'),term:rawVal('cmp-term'),tax:rawVal('cmp-tax'),ins:rawVal('cmp-ins'),hoa:rawVal('cmp-hoa'),credit:rawVal('cmp-credit'),vause:rawVal('cmp-va-use'),convdown:rawVal('cmp-conv-down'),convrate:rawVal('cmp-conv-rate'),fhadown:rawVal('cmp-fha-down'),fharate:rawVal('cmp-fha-rate'),vadown:rawVal('cmp-va-down'),varate:rawVal('cmp-va-rate')};
+    if(key==='cmp'){ var cv={price:rawVal('cmp-price'),term:rawVal('cmp-term'),tax:rawVal('cmp-tax'),ins:rawVal('cmp-ins'),hoa:rawVal('cmp-hoa'),credit:rawVal('cmp-credit'),vause:rawVal('cmp-va-use'),convdown:rawVal('cmp-conv-down'),convrate:rawVal('cmp-conv-rate'),fhadown:rawVal('cmp-fha-down'),fharate:rawVal('cmp-fha-rate'),vadown:rawVal('cmp-va-down'),varate:rawVal('cmp-va-rate')}; var lp=loansParam(selectedLoans()); if(lp) cv.loans=lp; return cv; }
     if(key==='aff') return {income:rawVal('aff-income'),debts:rawVal('aff-debts'),dti:rawVal('aff-dti'),rate:rawVal('aff-rate'),term:rawVal('aff-term'),down:rawVal('aff-down'),taxins:rawVal('aff-taxins'),hoa:rawVal('aff-hoa'),mi:rawVal('aff-mi')};
     if(key==='refi') return {balance:rawVal('refi-balance'),curpi:rawVal('refi-curpi'),rem:rawVal('refi-rem'),rate:rawVal('refi-rate'),term:rawVal('refi-term'),closing:rawVal('refi-closing'),roll:$('refi-roll')&&$('refi-roll').checked?'1':'0'};
     if(key==='rb') return {rent:rawVal('rb-rent'),rentg:rawVal('rb-rentg'),price:rawVal('rb-price'),down:rawVal('rb-down'),rate:rawVal('rb-rate'),term:rawVal('rb-term'),years:rawVal('rb-years'),closing:rawVal('rb-closing'),tax:rawVal('rb-tax'),ins:rawVal('rb-ins'),hoa:rawVal('rb-hoa'),maint:rawVal('rb-maint'),appr:rawVal('rb-appr'),sell:rawVal('rb-sell')};
@@ -610,6 +648,11 @@
       if(f.maint) setVal('rb-maint', f.maint);
       if(f.appr) setVal('rb-appr', f.appr);
       if(f.sell) setVal('rb-sell', f.sell);
+    }
+
+    if($('cmp-show-conv')){
+      var loans=parseLoans((c==='cmp'||!c)?f.loans:'');
+      CMP_LOANS.forEach(function(k){ $('cmp-show-'+k).checked=loans.indexOf(k)>=0; });
     }
 
     if(c&&CALC_SECTION_ID[c]){
@@ -777,13 +820,19 @@
   wireAgentBuilder();
   wireLeadForm();
   (function(){
-    var wrap=document.querySelector('.cmp-table-wrap'); if(!wrap) return;
-    var hint=document.createElement('p');
-    hint.className='cmp-scroll-hint';
-    hint.textContent='Swipe the table sideways to see all three loans \u2192';
-    wrap.parentNode.insertBefore(hint, wrap);
-    function upd(){ hint.classList.toggle('show', wrap.scrollWidth>wrap.clientWidth+2); }
-    upd(); window.addEventListener('resize', upd);
-    document.querySelectorAll('[data-calc="cmp"] input,[data-calc="cmp"] select').forEach(function(el){ el.addEventListener('input', upd); el.addEventListener('change', upd); });
+    var boxes=CMP_LOANS.map(function(k){ return $('cmp-show-'+k); }).filter(Boolean);
+    if(!boxes.length) return;
+    var lastChecked=boxes.filter(function(b){ return b.checked; })[0]||boxes[0];
+    boxes.forEach(function(b){
+      b.addEventListener('change', function(){
+        var hint=$('cmp-pick-hint');
+        var any=boxes.some(function(x){ return x.checked; });
+        if(!any){ b.checked=true; if(hint) hint.hidden=false; }
+        else if(hint) hint.hidden=true;
+        setActiveCalc('cmp');
+        runCompare();
+      });
+    });
   })();
+
 })(typeof window!=='undefined'?window:this);
