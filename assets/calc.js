@@ -1,24 +1,24 @@
-/* Client-side estimate tools. Nothing is sent anywhere: all math runs in the browser.
-   Fields start with clearly labeled EXAMPLE values (including an example rate, not a quoted or current rate). The visitor can change any of them. */
+/* Client-side mortgage calculators + URL share/pre-fill + optional scenario submission.
+   Calculator math runs entirely in the browser. Nothing is sent anywhere unless the visitor
+   explicitly submits the "Get Exact Numbers from George" form.
+   Fields start with clearly labeled EXAMPLE values (not quoted or current rates). */
 (function(root){
   'use strict';
+
   // ---- core math ----
   function monthlyRate(ratePct){ return ratePct/1200; }
-  // Monthly principal-and-interest payment (standard fixed-rate amortization)
   function pmt(principal, ratePct, years){
     var n=Math.round(years*12), r=monthlyRate(ratePct);
     if(!(principal>0)||!(n>0)) return 0;
     if(r===0) return principal/n;
     return principal*r/(1-Math.pow(1+r,-n));
   }
-  // Loan amount supportable by a given monthly P&I payment
   function pv(payment, ratePct, years){
     var n=Math.round(years*12), r=monthlyRate(ratePct);
     if(!(payment>0)||!(n>0)) return 0;
     if(r===0) return payment*n;
     return payment*(1-Math.pow(1+r,-n))/r;
   }
-  // Remaining balance after k payments
   function balanceAfter(principal, ratePct, years, k){
     var n=Math.round(years*12), r=monthlyRate(ratePct);
     if(k>=n) return 0;
@@ -28,7 +28,7 @@
   }
   function round2(x){ return Math.round((x+Number.EPSILON)*100)/100; }
 
-  // ---- calculators (pure functions, easy to test) ----
+  // ---- existing 4 calculators (pure functions, unchanged contracts) ----
   function calcPayment(o){
     var loan=o.price-o.down; if(!(loan>0)) return {error:'Down payment must be less than the home price.'};
     var pi=pmt(loan,o.rate,o.years), tax=(o.taxYear||0)/12, ins=(o.insYear||0)/12, hoa=o.hoa||0, mi=o.mi||0;
@@ -72,70 +72,683 @@
     return {rent:rent, ownNet:ownNet, diff:rent-ownNet, pi:pi, value:value, proceeds:proceeds, N:N};
   }
 
-  var API={pmt:pmt,pv:pv,balanceAfter:balanceAfter,round2:round2,calcPayment:calcPayment,calcAfford:calcAfford,calcRefi:calcRefi,calcRentBuy:calcRentBuy};
+  // ---- 5. DSCR / Investor Cash-Flow calculator ----
+  function calcDSCR(o){
+    if(!(o.price>0)) return {error:'Enter a purchase price greater than zero.'};
+    var mode=(o.downMode==='amt')?'amt':'pct';
+    var downAmt=(mode==='pct')?(o.price*(o.down/100)):o.down;
+    if(downAmt<0) return {error:'Down payment cannot be negative.'};
+    var loan=o.price-downAmt;
+    if(!(loan>0)) return {error:'Down payment must be less than the purchase price.'};
+    var pi=pmt(loan,o.rate,o.years);
+    var tax=(o.taxYear||0)/12, ins=(o.insYear||0)/12, hoa=o.hoa||0, reserve=o.reserve||0;
+    var pitia=pi+tax+ins+hoa;
+    if(!(pitia>0)) return {error:'Monthly PITIA must be greater than zero.'};
+    var rent=o.rent||0;
+    var dscr=rent/pitia;
+    var tier='low', tierLabel='Below 1.00';
+    if(dscr>=1.25){ tier='strong'; tierLabel='Strong (1.25+)'; }
+    else if(dscr>=1.0){ tier='standard'; tierLabel='Standard (1.00\u20131.24)'; }
+    var netMonthly=rent-pitia-reserve;
+    var annualCashFlow=netMonthly*12;
+    var breakEvenRent=pitia+reserve;
+    return {
+      loan:loan, downAmt:downAmt, ltv:100*loan/o.price,
+      pi:pi, tax:tax, ins:ins, hoa:hoa, reserve:reserve, pitia:pitia,
+      dscr:dscr, tier:tier, tierLabel:tierLabel,
+      netMonthly:netMonthly, annualCashFlow:annualCashFlow, breakEvenRent:breakEvenRent
+    };
+  }
+
+  // ---- 6. Side-by-Side Loan Comparison (Conv vs FHA vs VA) ----
+  // Illustrative annual PMI rate table by credit tier & LTV (estimates only, not a binding quote)
+  function convPmiAnnualRate(ltv, creditTier){
+    if(ltv<=80) return 0;
+    var table={
+      '760+':    [0.0019, 0.0030, 0.0046, 0.0058],
+      '720-759': [0.0026, 0.0041, 0.0062, 0.0078],
+      '680-719': [0.0038, 0.0059, 0.0085, 0.0108],
+      '640-679': [0.0055, 0.0084, 0.0115, 0.0145],
+      '620-639': [0.0070, 0.0105, 0.0140, 0.0175]
+    };
+    var row=table[creditTier]||table['720-759'];
+    if(ltv<=85) return row[0];
+    if(ltv<=90) return row[1];
+    if(ltv<=95) return row[2];
+    return row[3];
+  }
+  // Standard HUD annual MIP rate (for base loans <= $726,200; illustrative estimate)
+  function fhaAnnualMipRate(ltv, years){
+    if(years<=15) return ltv>90 ? 0.0040 : 0.0015;
+    return ltv>95 ? 0.0055 : 0.0050;
+  }
+  // Standard VA purchase funding fee schedule
+  function vaFundingFeeRate(downPct, vaUse){
+    if(vaUse==='exempt') return 0;
+    if(downPct>=10) return 0.0125;
+    if(downPct>=5)  return 0.0150;
+    return vaUse==='subsequent' ? 0.0330 : 0.0215;
+  }
+  function calcCompare(o){
+    if(!(o.price>0)) return {error:'Enter a home price greater than zero.'};
+    var years=o.years||30;
+    var tax=(o.taxYear||0)/12, ins=(o.insYear||0)/12, hoa=o.hoa||0;
+    var escHoa=tax+ins+hoa;
+
+    function buildProgram(downPct, rate, upfrontPct, annualMiFn, miOnBase){
+      if(downPct<0||downPct>=100) return {error:'Down payment % must be between 0 and 99.9.'};
+      var downAmt=o.price*(downPct/100);
+      var baseLoan=o.price-downAmt;
+      var ltv=100*baseLoan/o.price;
+      var upfrontFee=baseLoan*upfrontPct;
+      var totalLoan=baseLoan+upfrontFee;
+      var pi=pmt(totalLoan, rate, years);
+      var annualMiRate=annualMiFn(ltv);
+      var miMonthly=(miOnBase?baseLoan:totalLoan)*annualMiRate/12;
+      var total=pi+miMonthly+escHoa;
+      return {
+        downPct:downPct, downAmt:downAmt, baseLoan:baseLoan, ltv:ltv,
+        upfrontPct:upfrontPct*100, upfrontFee:upfrontFee, loan:totalLoan,
+        rate:rate, pi:pi, annualMiPct:annualMiRate*100, mi:miMonthly,
+        escHoa:escHoa, total:total, cashToClose:downAmt
+      };
+    }
+
+    var convDown=(o.convDownPct!=null)?o.convDownPct:5;
+    var fhaDown=(o.fhaDownPct!=null)?o.fhaDownPct:3.5;
+    var vaDown=(o.vaDownPct!=null)?o.vaDownPct:0;
+    var credit=o.creditTier||'720-759';
+    var vaUse=o.vaUse||'first';
+
+    var conv=buildProgram(convDown, o.convRate, 0, function(ltv){ return convPmiAnnualRate(ltv, credit); }, true);
+    var fha=buildProgram(fhaDown, o.fhaRate, 0.0175, function(ltv){ return fhaAnnualMipRate(ltv, years); }, true);
+    var va=buildProgram(vaDown, o.vaRate, vaFundingFeeRate(vaDown, vaUse), function(){ return 0; }, true);
+    if(conv.error||fha.error||va.error) return {error:conv.error||fha.error||va.error};
+    return {conv:conv, fha:fha, va:va, tax:tax, ins:ins, hoa:hoa, escHoa:escHoa};
+  }
+
+  // ---- Sanitization & URL sharing helpers ----
+  var PII_KEYS={name:1,email:1,phone:1,tel:1,ssn:1,dob:1,notes:1,address:1,borrower:1};
+  var CALC_ALIASES={
+    payment:'pay', pay:'pay',
+    dscr:'dscr', investor:'dscr',
+    compare:'cmp', cmp:'cmp', comparison:'cmp',
+    afford:'aff', aff:'aff', affordability:'aff',
+    refi:'refi', refinance:'refi',
+    rentbuy:'rb', 'rent-buy':'rb', rb:'rb'
+  };
+  var CANON_CALC_PARAM={pay:'payment', dscr:'dscr', cmp:'compare', aff:'afford', refi:'refi', rb:'rentbuy'};
+
+  function sanitizeText(str, maxLen){
+    if(str==null) return '';
+    var s=String(str)
+      .replace(/<[^>]*>/g,'')
+      .replace(/[<>]/g,'')
+      .replace(/[\u0000-\u001F\u007F]/g,' ')
+      .replace(/\s+/g,' ')
+      .trim();
+    var lim=maxLen||80;
+    return s.length>lim ? s.slice(0,lim).trim() : s;
+  }
+  function slugify(str){
+    return sanitizeText(str,60).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  }
+  function parseShareParams(searchStr){
+    var raw=String(searchStr||'').replace(/^\?/,'');
+    var out={calc:null, fields:{}, agent:'', utm_source:'', utm_medium:'', utm_campaign:''};
+    if(!raw) return out;
+    var sp=new URLSearchParams(raw);
+    sp.forEach(function(v, k){
+      var key=String(k||'').toLowerCase().trim();
+      if(!key||PII_KEYS[key]) return;
+      var clean=sanitizeText(v, 100);
+      if(!clean) return;
+      if(key==='calc'){
+        out.calc=CALC_ALIASES[clean.toLowerCase()]||null;
+      }else if(key==='agent'){
+        out.agent=sanitizeText(v, 60);
+      }else if(key==='utm_source'||key==='utm_medium'||key==='utm_campaign'){
+        out[key]=sanitizeText(v, 80);
+      }else{
+        out.fields[key]=clean;
+      }
+    });
+    return out;
+  }
+  function buildShareUrl(baseUrl, calcKey, values, tracking){
+    var base=String(baseUrl||'https://georgeseeley.com/calculators.html').split('?')[0].split('#')[0];
+    var sp=new URLSearchParams();
+    var canon=CANON_CALC_PARAM[calcKey]||calcKey;
+    if(canon) sp.set('calc', canon);
+    if(values){
+      Object.keys(values).forEach(function(k){
+        var kl=k.toLowerCase();
+        if(PII_KEYS[kl]) return;
+        var v=values[k];
+        if(v===undefined||v===null||String(v).trim()==='') return;
+        sp.set(kl, String(v).replace(/[$,%\s,]/g,''));
+      });
+    }
+    if(tracking){
+      ['agent','utm_source','utm_medium','utm_campaign'].forEach(function(tk){
+        if(tracking[tk]){
+          var c=sanitizeText(tracking[tk], tk==='agent'?60:80);
+          if(c) sp.set(tk, c);
+        }
+      });
+    }
+    var qs=sp.toString();
+    return qs ? (base+'?'+qs) : base;
+  }
+
+  var API={
+    pmt:pmt, pv:pv, balanceAfter:balanceAfter, round2:round2,
+    calcPayment:calcPayment, calcAfford:calcAfford, calcRefi:calcRefi, calcRentBuy:calcRentBuy,
+    calcDSCR:calcDSCR, calcCompare:calcCompare,
+    convPmiAnnualRate:convPmiAnnualRate, fhaAnnualMipRate:fhaAnnualMipRate, vaFundingFeeRate:vaFundingFeeRate,
+    sanitizeText:sanitizeText, slugify:slugify, parseShareParams:parseShareParams, buildShareUrl:buildShareUrl
+  };
   if(typeof module!=='undefined'&&module.exports){ module.exports=API; }
   root.PLCalc=API;
 
   // ---- UI wiring (browser only) ----
-  // The results panels are rendered in the page HTML (labels + dashes + fine print); this code only fills in the values and the status line,
-  // so a panel never collapses to a placeholder: missing or invalid input shows dashes in the same layout.
   if(typeof document==='undefined') return;
   var usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
   var usd2=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
   function $(id){return document.getElementById(id);}
   function val(id){var el=$(id); if(!el) return NaN; var v=String(el.value).replace(/[$,%\s,]/g,''); return v===''?NaN:parseFloat(v);}
   function opt(id){var v=val(id); return isNaN(v)?0:v;}
+  function rawVal(id){var el=$(id); return el?String(el.value).trim():'';}
+  function setVal(id, v){var el=$(id); if(!el||v==null) return; el.value=String(v);}
+
   var OK='Results update as you type.';
+  var tracking={agent:'', utm_source:'', utm_medium:'', utm_campaign:''};
+  var activeCalc='pay';
+  var summaries={pay:'', dscr:'', cmp:'', aff:'', refi:'', rb:''};
+  var CALC_LABELS={
+    pay:'Monthly Payment', dscr:'DSCR / Investor Cash Flow', cmp:'Loan Comparison (Conv vs FHA vs VA)',
+    aff:'Affordability', refi:'Refinance Break-Even', rb:'Rent vs Buy'
+  };
+  var CALC_SECTION_ID={pay:'payment', dscr:'dscr', cmp:'compare', aff:'afford', refi:'refi', rb:'rent-buy'};
+
   function setRes(id,vals,status,isErr){
-    var el=$(id), bs=el.querySelectorAll('.res-row b'), h=el.querySelector('.hint');
+    var el=$(id); if(!el) return;
+    var bs=el.querySelectorAll('.res-row b'), h=el.querySelector('.hint');
     for(var i=0;i<bs.length;i++) bs[i].textContent=(vals&&vals[i]!=null)?vals[i]:'\u2014';
-    h.textContent=status; el.classList.toggle('err',!!isErr);
+    if(h) h.textContent=status;
+    el.classList.toggle('err',!!isErr);
   }
   function missing(fields){
     for(var i=0;i<fields.length;i++){ if(isNaN(val(fields[i][0]))) return 'Enter '+fields[i][1]+' to see an estimate.'; }
     return null;
   }
+
+  function syncLeadSummary(){
+    var sel=$('lead-calc'), pre=$('lead-summary-preview'), hid=$('lead-scenario-input');
+    var key=(sel&&sel.value)?sel.value:activeCalc;
+    var txt=summaries[key]||'Enter numbers in a calculator above to attach a scenario summary.';
+    if(pre) pre.textContent=txt;
+    if(hid) hid.value=txt;
+    if($('lead-active-calc')) $('lead-active-calc').value=CALC_LABELS[key]||key;
+    if($('lead-agent')) $('lead-agent').value=tracking.agent||'';
+    if($('lead-utm-source')) $('lead-utm-source').value=tracking.utm_source||'';
+    if($('lead-utm-medium')) $('lead-utm-medium').value=tracking.utm_medium||'';
+    if($('lead-utm-campaign')) $('lead-utm-campaign').value=tracking.utm_campaign||'';
+    if($('lead-page-url')) $('lead-page-url').value=window.location.href;
+  }
+
+  function setActiveCalc(key){
+    if(!CALC_SECTION_ID[key]) return;
+    activeCalc=key;
+    var sel=$('lead-calc'); if(sel) sel.value=key;
+    document.querySelectorAll('.calc-nav a').forEach(function(a){
+      a.classList.toggle('active', a.getAttribute('data-nav-calc')===key);
+    });
+    document.querySelectorAll('.calc').forEach(function(box){
+      box.classList.toggle('is-active', box.id===CALC_SECTION_ID[key]);
+    });
+    syncLeadSummary();
+  }
+
   function runPayment(){
     var m=missing([['pay-price','a home price'],['pay-down','a down payment'],['pay-rate','an interest rate']]);
-    if(m) return setRes('res-pay',null,m);
+    if(m){ summaries.pay=''; syncLeadSummary(); return setRes('res-pay',null,m); }
     var r=calcPayment({price:val('pay-price'),down:val('pay-down'),rate:val('pay-rate'),years:val('pay-term'),
       taxYear:opt('pay-tax'),insYear:opt('pay-ins'),hoa:opt('pay-hoa'),mi:opt('pay-mi')});
-    if(r.error) return setRes('res-pay',null,r.error,true);
+    if(r.error){ summaries.pay=''; syncLeadSummary(); return setRes('res-pay',null,r.error,true); }
     setRes('res-pay',[usd2.format(r.total),usd2.format(r.pi),usd2.format(r.tax),usd2.format(r.ins),usd2.format(r.hoa),usd2.format(r.mi),
       usd.format(r.loan),r.ltv.toFixed(1)+'%',usd.format(r.totalInterest)],OK);
+    summaries.pay='Monthly Payment | Price: '+usd.format(val('pay-price'))+' | Down: '+usd.format(val('pay-down'))+
+      ' | Loan: '+usd.format(r.loan)+' ('+r.ltv.toFixed(1)+'% LTV) | Rate: '+val('pay-rate')+'% ('+val('pay-term')+'yr)'+
+      ' | Est. Total: '+usd2.format(r.total)+'/mo (P&I '+usd2.format(r.pi)+', Tax '+usd2.format(r.tax)+', Ins '+usd2.format(r.ins)+', HOA '+usd2.format(r.hoa)+', MI '+usd2.format(r.mi)+')';
+    syncLeadSummary();
   }
+
+  function runDSCR(){
+    var m=missing([['dscr-price','a purchase price'],['dscr-down','a down payment'],['dscr-rate','an interest rate'],['dscr-rent','monthly market rent']]);
+    var badge=$('dscr-badge');
+    if(m){
+      if(badge){ badge.textContent=''; badge.className='dscr-badge'; }
+      summaries.dscr=''; syncLeadSummary();
+      return setRes('res-dscr',null,m);
+    }
+    var mode=$('dscr-down-mode')?$('dscr-down-mode').value:'pct';
+    var r=calcDSCR({price:val('dscr-price'),down:val('dscr-down'),downMode:mode,rate:val('dscr-rate'),years:val('dscr-term'),
+      rent:val('dscr-rent'),taxYear:opt('dscr-tax'),insYear:opt('dscr-ins'),hoa:opt('dscr-hoa'),reserve:opt('dscr-reserve')});
+    if(r.error){
+      if(badge){ badge.textContent=''; badge.className='dscr-badge'; }
+      summaries.dscr=''; syncLeadSummary();
+      return setRes('res-dscr',null,r.error,true);
+    }
+    if(badge){
+      badge.textContent=r.tierLabel;
+      badge.className='dscr-badge '+r.tier;
+    }
+    var cfSign=r.netMonthly>=0?'+':'-';
+    var acfSign=r.annualCashFlow>=0?'+':'-';
+    var status='DSCR = Rent ('+usd2.format(val('dscr-rent'))+') / PITIA ('+usd2.format(r.pitia)+'). '+
+      (r.reserve>0?('Net cash flow also deducts '+usd2.format(r.reserve)+'/mo reserve.'):OK);
+    setRes('res-dscr',[
+      r.dscr.toFixed(2)+'x',
+      cfSign+usd2.format(Math.abs(r.netMonthly)),
+      acfSign+usd.format(Math.abs(r.annualCashFlow)),
+      usd2.format(r.pitia),
+      usd2.format(r.pi),
+      usd.format(r.loan),
+      r.ltv.toFixed(1)+'%',
+      usd2.format(r.breakEvenRent)
+    ], status);
+    summaries.dscr='DSCR Investor | Price: '+usd.format(val('dscr-price'))+' | Down: '+usd.format(r.downAmt)+
+      ' | Loan: '+usd.format(r.loan)+' ('+r.ltv.toFixed(1)+'% LTV) | Rate: '+val('dscr-rate')+'% ('+val('dscr-term')+'yr)'+
+      ' | Rent: '+usd2.format(val('dscr-rent'))+'/mo | PITIA: '+usd2.format(r.pitia)+'/mo | DSCR: '+r.dscr.toFixed(2)+'x ('+r.tierLabel+')'+
+      ' | Net Cash Flow: '+cfSign+usd2.format(Math.abs(r.netMonthly))+'/mo';
+    syncLeadSummary();
+  }
+
+  function runCompare(){
+    var m=missing([['cmp-price','a home price'],['cmp-conv-down','Conventional down %'],['cmp-conv-rate','Conventional rate'],
+      ['cmp-fha-down','FHA down %'],['cmp-fha-rate','FHA rate'],['cmp-va-down','VA down %'],['cmp-va-rate','VA rate']]);
+    var el=$('res-cmp'), h=el?el.querySelector('.hint'):null;
+    function clearTable(msg,isErr){
+      if(!el) return;
+      el.querySelectorAll('td[data-cell]').forEach(function(td){ td.textContent='\u2014'; });
+      if(h) h.textContent=msg;
+      el.classList.toggle('err',!!isErr);
+      summaries.cmp=''; syncLeadSummary();
+    }
+    if(m) return clearTable(m,false);
+    var r=calcCompare({
+      price:val('cmp-price'), years:val('cmp-term'),
+      taxYear:opt('cmp-tax'), insYear:opt('cmp-ins'), hoa:opt('cmp-hoa'),
+      creditTier:$('cmp-credit')?$('cmp-credit').value:'720-759',
+      vaUse:$('cmp-va-use')?$('cmp-va-use').value:'first',
+      convDownPct:val('cmp-conv-down'), convRate:val('cmp-conv-rate'),
+      fhaDownPct:val('cmp-fha-down'), fhaRate:val('cmp-fha-rate'),
+      vaDownPct:val('cmp-va-down'), vaRate:val('cmp-va-rate')
+    });
+    if(r.error) return clearTable(r.error,true);
+    function fillCol(p, obj){
+      var map={
+        down: obj.downPct.toFixed(1)+'% ('+usd.format(obj.downAmt)+')',
+        upfront: obj.upfrontFee>0 ? (usd.format(obj.upfrontFee)+' ('+obj.upfrontPct.toFixed(2)+'%)') : '$0',
+        loan: usd.format(obj.loan),
+        pi: usd2.format(obj.pi),
+        mi: obj.mi>0 ? (usd2.format(obj.mi)+' ('+obj.annualMiPct.toFixed(2)+'%)') : '$0.00',
+        esc: usd2.format(obj.escHoa),
+        total: usd2.format(obj.total),
+        cash: usd.format(obj.cashToClose)
+      };
+      Object.keys(map).forEach(function(k){
+        var cell=el.querySelector('td[data-cell="'+p+'-'+k+'"]');
+        if(cell) cell.textContent=map[k];
+      });
+    }
+    fillCol('conv', r.conv); fillCol('fha', r.fha); fillCol('va', r.va);
+    el.classList.remove('err');
+    if(h) h.textContent='Side-by-side estimate using your example rates. FHA includes 1.75% financed UFMIP; VA includes financed funding fee unless exempt.';
+    summaries.cmp='Loan Comparison | Price: '+usd.format(val('cmp-price'))+' ('+val('cmp-term')+'yr, credit '+($('cmp-credit')?$('cmp-credit').value:'')+')'+
+      ' | Conv ('+r.conv.downPct+'% @ '+r.conv.rate+'%): '+usd2.format(r.conv.total)+'/mo'+
+      ' | FHA ('+r.fha.downPct+'% @ '+r.fha.rate+'%): '+usd2.format(r.fha.total)+'/mo'+
+      ' | VA ('+r.va.downPct+'% @ '+r.va.rate+'%): '+usd2.format(r.va.total)+'/mo';
+    syncLeadSummary();
+  }
+
   function runAfford(){
     var m=missing([['aff-income','your gross monthly income'],['aff-debts','your monthly debt payments (0 if none)'],['aff-dti','a debt-to-income percentage'],['aff-rate','an interest rate']]);
-    if(m) return setRes('res-aff',null,m);
+    if(m){ summaries.aff=''; syncLeadSummary(); return setRes('res-aff',null,m); }
     var r=calcAfford({income:val('aff-income'),debts:val('aff-debts'),dti:val('aff-dti'),rate:val('aff-rate'),years:val('aff-term'),
       down:opt('aff-down'),taxIns:opt('aff-taxins'),hoa:opt('aff-hoa'),mi:opt('aff-mi')});
-    if(r.error) return setRes('res-aff',null,r.error,true);
+    if(r.error){ summaries.aff=''; syncLeadSummary(); return setRes('res-aff',null,r.error,true); }
     setRes('res-aff',[usd.format(r.price),usd2.format(r.maxTotal),usd2.format(r.maxPI),usd.format(r.loan)],OK);
+    summaries.aff='Affordability | Gross Income: '+usd.format(val('aff-income'))+'/mo | Debts: '+usd.format(val('aff-debts'))+'/mo | DTI: '+val('aff-dti')+'%'+
+      ' | Rate: '+val('aff-rate')+'% ('+val('aff-term')+'yr) | Down: '+usd.format(opt('aff-down'))+' | Est. Price Ceiling: '+usd.format(r.price)+' (Max Housing: '+usd2.format(r.maxTotal)+'/mo)';
+    syncLeadSummary();
   }
+
   function runRefi(){
     var m=missing([['refi-balance','your current loan balance'],['refi-curpi','your current monthly principal & interest'],['refi-rem','years remaining on your current loan'],['refi-rate','a new interest rate'],['refi-term','a new loan term'],['refi-closing','estimated closing costs (0 if none)']]);
-    if(m) return setRes('res-refi',null,m);
+    if(m){ summaries.refi=''; syncLeadSummary(); return setRes('res-refi',null,m); }
     var r=calcRefi({balance:val('refi-balance'),curPI:val('refi-curpi'),remYears:val('refi-rem'),newRate:val('refi-rate'),newYears:val('refi-term'),
       closing:val('refi-closing'),rollIn:$('refi-roll').checked});
     var be=r.breakEvenMonths===null?'No monthly savings at these numbers':(r.breakEvenMonths.toFixed(0)+' months ('+(r.breakEvenMonths/12).toFixed(1)+' years)');
     var cmp=r.diff>=0?('Total payments are about '+usd.format(r.diff)+' lower with the refinance'):('Total payments are about '+usd.format(-r.diff)+' higher with the refinance');
     setRes('res-refi',[usd2.format(r.newPI),(r.savings>=0?'-':'+')+usd2.format(Math.abs(r.savings)),be,usd.format(r.newLoan),usd.format(r.keepTotal),usd.format(r.refiTotal)],cmp+' over the full terms entered.');
+    summaries.refi='Refinance Break-Even | Balance: '+usd.format(val('refi-balance'))+' | Current P&I: '+usd2.format(val('refi-curpi'))+
+      ' | New Rate: '+val('refi-rate')+'% ('+val('refi-term')+'yr) | New P&I: '+usd2.format(r.newPI)+' | Monthly Change: '+(r.savings>=0?'-':'+')+usd2.format(Math.abs(r.savings))+' | Break-even: '+be;
+    syncLeadSummary();
   }
+
   function runRentBuy(){
     var m=missing([['rb-rent','your monthly rent'],['rb-price','a home price'],['rb-down','a down payment'],['rb-rate','an interest rate'],['rb-years','how many years you would stay']]);
-    if(m) return setRes('res-rb',null,m);
+    if(m){ summaries.rb=''; syncLeadSummary(); return setRes('res-rb',null,m); }
     var r=calcRentBuy({rent:val('rb-rent'),rentGrowth:opt('rb-rentg'),price:val('rb-price'),down:val('rb-down'),rate:val('rb-rate'),years:val('rb-term'),
       taxYear:opt('rb-tax'),insYear:opt('rb-ins'),hoa:opt('rb-hoa'),maintPct:opt('rb-maint'),appreciation:opt('rb-appr'),sellPct:opt('rb-sell'),
       closing:opt('rb-closing'),stayYears:val('rb-years')});
-    if(r.error) return setRes('res-rb',null,r.error,true);
+    if(r.error){ summaries.rb=''; syncLeadSummary(); return setRes('res-rb',null,r.error,true); }
     var msg=r.diff>=0?('Over '+r.N+' years, owning comes out about '+usd.format(r.diff)+' lower in net cost than renting, using your assumptions.'):('Over '+r.N+' years, renting comes out about '+usd.format(-r.diff)+' lower in cost than owning, using your assumptions.');
     setRes('res-rb',[usd.format(r.rent),usd.format(r.ownNet),usd2.format(r.pi),usd.format(r.value),usd.format(r.proceeds)],msg);
+    summaries.rb='Rent vs Buy ('+r.N+' yrs) | Rent: '+usd.format(val('rb-rent'))+'/mo | Price: '+usd.format(val('rb-price'))+' | Down: '+usd.format(val('rb-down'))+
+      ' | Rate: '+val('rb-rate')+'% | Total Rent: '+usd.format(r.rent)+' vs Net Own Cost: '+usd.format(r.ownNet);
+    syncLeadSummary();
   }
-  var wiring=[['pay',runPayment],['aff',runAfford],['refi',runRefi],['rb',runRentBuy]];
+
+  // ---- Share link serialization per calculator ----
+  function getCalcValues(key){
+    if(key==='pay') return {price:rawVal('pay-price'),down:rawVal('pay-down'),rate:rawVal('pay-rate'),term:rawVal('pay-term'),tax:rawVal('pay-tax'),ins:rawVal('pay-ins'),hoa:rawVal('pay-hoa'),mi:rawVal('pay-mi')};
+    if(key==='dscr') return {price:rawVal('dscr-price'),down:rawVal('dscr-down'),downmode:rawVal('dscr-down-mode'),rate:rawVal('dscr-rate'),term:rawVal('dscr-term'),rent:rawVal('dscr-rent'),tax:rawVal('dscr-tax'),ins:rawVal('dscr-ins'),hoa:rawVal('dscr-hoa'),reserve:rawVal('dscr-reserve')};
+    if(key==='cmp') return {price:rawVal('cmp-price'),term:rawVal('cmp-term'),tax:rawVal('cmp-tax'),ins:rawVal('cmp-ins'),hoa:rawVal('cmp-hoa'),credit:rawVal('cmp-credit'),vause:rawVal('cmp-va-use'),convdown:rawVal('cmp-conv-down'),convrate:rawVal('cmp-conv-rate'),fhadown:rawVal('cmp-fha-down'),fharate:rawVal('cmp-fha-rate'),vadown:rawVal('cmp-va-down'),varate:rawVal('cmp-va-rate')};
+    if(key==='aff') return {income:rawVal('aff-income'),debts:rawVal('aff-debts'),dti:rawVal('aff-dti'),rate:rawVal('aff-rate'),term:rawVal('aff-term'),down:rawVal('aff-down'),taxins:rawVal('aff-taxins'),hoa:rawVal('aff-hoa'),mi:rawVal('aff-mi')};
+    if(key==='refi') return {balance:rawVal('refi-balance'),curpi:rawVal('refi-curpi'),rem:rawVal('refi-rem'),rate:rawVal('refi-rate'),term:rawVal('refi-term'),closing:rawVal('refi-closing'),roll:$('refi-roll')&&$('refi-roll').checked?'1':'0'};
+    if(key==='rb') return {rent:rawVal('rb-rent'),rentg:rawVal('rb-rentg'),price:rawVal('rb-price'),down:rawVal('rb-down'),rate:rawVal('rb-rate'),term:rawVal('rb-term'),years:rawVal('rb-years'),closing:rawVal('rb-closing'),tax:rawVal('rb-tax'),ins:rawVal('rb-ins'),hoa:rawVal('rb-hoa'),maint:rawVal('rb-maint'),appr:rawVal('rb-appr'),sell:rawVal('rb-sell')};
+    return {};
+  }
+
+  function copyText(text, btn, doneLabel){
+    var orig=btn?btn.textContent:'';
+    function ok(){
+      if(!btn) return;
+      btn.textContent=doneLabel||'Link copied!';
+      btn.classList.add('copied');
+      setTimeout(function(){ btn.textContent=orig; btn.classList.remove('copied'); }, 2200);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(ok, function(){ fallbackCopy(text, ok); });
+    }else{
+      fallbackCopy(text, ok);
+    }
+  }
+  function fallbackCopy(text, cb){
+    var ta=document.createElement('textarea');
+    ta.value=text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    if(cb) cb();
+  }
+
+  // ---- Apply URL parameters on load ----
+  function applyUrlParams(){
+    var p=parseShareParams(window.location.search);
+    tracking.agent=p.agent;
+    tracking.utm_source=p.utm_source;
+    tracking.utm_medium=p.utm_medium;
+    tracking.utm_campaign=p.utm_campaign;
+
+    if(p.agent){
+      var banner=$('agent-banner'), btxt=$('agent-banner-text');
+      if(banner&&btxt){
+        btxt.textContent='Shared with you by '+p.agent+' & George Seeley (NMLS #182933)';
+        banner.hidden=false;
+      }
+    }
+
+    var f=p.fields, c=p.calc;
+    // Apply shared property fields to relevant calculators
+    if(c==='pay'||!c){
+      if(f.price) setVal('pay-price', f.price);
+      if(f.down){
+        var dn=parseFloat(f.down), pr=val('pay-price');
+        // If someone shares ?calc=payment&price=450000&down=20 (a percentage <=100), convert to dollars for payment calc
+        setVal('pay-down', (!isNaN(dn)&&dn>0&&dn<=100&&!isNaN(pr)&&f.downmode!=='amt') ? Math.round(pr*dn/100) : f.down);
+      }
+      if(f.rate) setVal('pay-rate', f.rate);
+      if(f.term) setVal('pay-term', f.term);
+      if(f.tax) setVal('pay-tax', f.tax);
+      if(f.ins) setVal('pay-ins', f.ins);
+      if(f.hoa) setVal('pay-hoa', f.hoa);
+      if(f.mi) setVal('pay-mi', f.mi);
+    }
+    if(c==='dscr'||!c){
+      if(f.price) setVal('dscr-price', f.price);
+      if(f.downmode) setVal('dscr-down-mode', f.downmode==='amt'?'amt':'pct');
+      else if(f.down){
+        var ddn=parseFloat(f.down);
+        if(!isNaN(ddn)&&ddn>100) setVal('dscr-down-mode','amt');
+        else if(!isNaN(ddn)) setVal('dscr-down-mode','pct');
+      }
+      if(f.down) setVal('dscr-down', f.down);
+      if(f.rate) setVal('dscr-rate', f.rate);
+      if(f.term) setVal('dscr-term', f.term);
+      if(f.rent) setVal('dscr-rent', f.rent);
+      if(f.tax) setVal('dscr-tax', f.tax);
+      if(f.ins) setVal('dscr-ins', f.ins);
+      if(f.hoa) setVal('dscr-hoa', f.hoa);
+      if(f.reserve) setVal('dscr-reserve', f.reserve);
+    }
+    if(c==='cmp'||!c){
+      if(f.price) setVal('cmp-price', f.price);
+      if(f.term) setVal('cmp-term', f.term);
+      if(f.tax) setVal('cmp-tax', f.tax);
+      if(f.ins) setVal('cmp-ins', f.ins);
+      if(f.hoa) setVal('cmp-hoa', f.hoa);
+      if(f.credit) setVal('cmp-credit', f.credit);
+      if(f.vause) setVal('cmp-va-use', f.vause);
+      if(f.convdown) setVal('cmp-conv-down', f.convdown);
+      if(f.convrate) setVal('cmp-conv-rate', f.convrate);
+      if(f.fhadown) setVal('cmp-fha-down', f.fhadown);
+      if(f.fharate) setVal('cmp-fha-rate', f.fharate);
+      if(f.vadown) setVal('cmp-va-down', f.vadown);
+      if(f.varate) setVal('cmp-va-rate', f.varate);
+    }
+    if(c==='aff'){
+      if(f.income) setVal('aff-income', f.income);
+      if(f.debts) setVal('aff-debts', f.debts);
+      if(f.dti) setVal('aff-dti', f.dti);
+      if(f.rate) setVal('aff-rate', f.rate);
+      if(f.term) setVal('aff-term', f.term);
+      if(f.down) setVal('aff-down', f.down);
+      if(f.taxins) setVal('aff-taxins', f.taxins);
+      if(f.hoa) setVal('aff-hoa', f.hoa);
+      if(f.mi) setVal('aff-mi', f.mi);
+    }
+    if(c==='refi'){
+      if(f.balance) setVal('refi-balance', f.balance);
+      if(f.curpi) setVal('refi-curpi', f.curpi);
+      if(f.rem) setVal('refi-rem', f.rem);
+      if(f.rate) setVal('refi-rate', f.rate);
+      if(f.term) setVal('refi-term', f.term);
+      if(f.closing) setVal('refi-closing', f.closing);
+      if(f.roll&&$('refi-roll')) $('refi-roll').checked=(f.roll==='1'||f.roll==='true');
+    }
+    if(c==='rb'){
+      if(f.rent) setVal('rb-rent', f.rent);
+      if(f.rentg) setVal('rb-rentg', f.rentg);
+      if(f.price) setVal('rb-price', f.price);
+      if(f.down) setVal('rb-down', f.down);
+      if(f.rate) setVal('rb-rate', f.rate);
+      if(f.term) setVal('rb-term', f.term);
+      if(f.years) setVal('rb-years', f.years);
+      if(f.closing) setVal('rb-closing', f.closing);
+      if(f.tax) setVal('rb-tax', f.tax);
+      if(f.ins) setVal('rb-ins', f.ins);
+      if(f.hoa) setVal('rb-hoa', f.hoa);
+      if(f.maint) setVal('rb-maint', f.maint);
+      if(f.appr) setVal('rb-appr', f.appr);
+      if(f.sell) setVal('rb-sell', f.sell);
+    }
+
+    if(c&&CALC_SECTION_ID[c]){
+      setActiveCalc(c);
+      var target=$(CALC_SECTION_ID[c]);
+      if(target) setTimeout(function(){ target.scrollIntoView({behavior:'smooth', block:'start'}); }, 60);
+    }else{
+      setActiveCalc('pay');
+    }
+  }
+
+  // ---- Agent Custom Link Builder ----
+  function wireAgentBuilder(){
+    var box=$('agent-builder'); if(!box) return;
+    function updateAgentLink(){
+      var name=sanitizeText(rawVal('ab-name'), 60);
+      var calcKey=rawVal('ab-calc')||'pay';
+      var vals={};
+      if(rawVal('ab-price')) vals.price=rawVal('ab-price');
+      if(rawVal('ab-tax')) vals.tax=rawVal('ab-tax');
+      if(rawVal('ab-hoa')) vals.hoa=rawVal('ab-hoa');
+      if(rawVal('ab-rent')&&calcKey==='dscr') vals.rent=rawVal('ab-rent');
+      var tr={};
+      if(name){
+        tr.agent=name;
+        var sl=slugify(name);
+        if(sl) tr.utm_source='agent-'+sl;
+      }
+      if(rawVal('ab-campaign')) tr.utm_campaign=rawVal('ab-campaign');
+      var url=buildShareUrl('https://georgeseeley.com/calculators.html', calcKey, vals, tr);
+      if($('ab-output')) $('ab-output').value=url;
+      if($('ab-banner-preview')){
+        $('ab-banner-preview').textContent=name
+          ? ('Banner preview: "Shared with you by '+name+' & George Seeley (NMLS #182933)"')
+          : 'Enter your name to add a co-brand banner for your buyer.';
+      }
+    }
+    box.addEventListener('input', updateAgentLink);
+    box.addEventListener('change', updateAgentLink);
+    var copyBtn=$('ab-copy');
+    if(copyBtn) copyBtn.addEventListener('click', function(){
+      updateAgentLink();
+      if($('ab-output')) copyText($('ab-output').value, copyBtn, 'Agent link copied!');
+    });
+    updateAgentLink();
+  }
+
+  // ---- Lead Capture Form (Cloudflare Worker + clean mailto fallback) ----
+  function wireLeadForm(){
+    var form=$('lead-form'); if(!form) return;
+    var sel=$('lead-calc');
+    if(sel) sel.addEventListener('change', syncLeadSummary);
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      syncLeadSummary();
+      var status=$('lead-status'), fallback=$('lead-fallback'), btn=$('lead-submit');
+      if(fallback) fallback.hidden=true;
+      var name=sanitizeText(rawVal('lead-name'), 80);
+      var email=sanitizeText(rawVal('lead-email'), 120);
+      var phone=sanitizeText(rawVal('lead-phone'), 40);
+      var notes=sanitizeText(rawVal('lead-notes'), 600);
+      var honey=rawVal('lead-company-website');
+      if(!name||!email||email.indexOf('@')<1){
+        if(status){ status.textContent='Please enter your name and a valid email address.'; status.className='lead-status err'; }
+        return;
+      }
+      var payload={
+        name:name, email:email, phone:phone, notes:notes,
+        company_website:honey,
+        active_calc:rawVal('lead-active-calc'),
+        scenario_summary:rawVal('lead-scenario-input'),
+        agent:rawVal('lead-agent'),
+        utm_source:rawVal('lead-utm-source'),
+        utm_medium:rawVal('lead-utm-medium'),
+        utm_campaign:rawVal('lead-utm-campaign'),
+        page_url:rawVal('lead-page-url')
+      };
+      var endpoint=window.GS_LEAD_ENDPOINT||form.getAttribute('data-endpoint')||'';
+
+      function showFallback(){
+        var subj='[Website Calculator Lead] '+payload.active_calc+' - '+payload.name;
+        var bodyLines=[
+          'Source: georgeseeley.com/calculators.html',
+          'Calculator: '+payload.active_calc,
+          'Referring Agent: '+(payload.agent||'None'),
+          'UTM Source: '+(payload.utm_source||'direct'),
+          'UTM Medium: '+(payload.utm_medium||'none'),
+          'UTM Campaign: '+(payload.utm_campaign||'none'),
+          '',
+          'Name: '+payload.name,
+          'Email: '+payload.email,
+          'Phone: '+(payload.phone||'Not provided'),
+          'Notes: '+(payload.notes||'None'),
+          '',
+          'Scenario:',
+          payload.scenario_summary
+        ];
+        var bodyTxt=bodyLines.join('\n');
+        var mailLink=$('lead-mailto');
+        if(mailLink) mailLink.href='mailto:gseeley@plmnow.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(bodyTxt);
+        var copyBtn=$('lead-copy-scenario');
+        if(copyBtn) copyBtn.onclick=function(){ copyText(subj+'\n\n'+bodyTxt, copyBtn, 'Scenario copied!'); };
+        if(status){ status.textContent='Direct web submit is not active yet — use one click below to email George with your numbers pre-filled:'; status.className='lead-status'; }
+        if(fallback) fallback.hidden=false;
+      }
+
+      if(!endpoint){ showFallback(); return; }
+      if(btn){ btn.disabled=true; btn.textContent='Sending...'; }
+      if(status){ status.textContent='Sending your scenario to George...'; status.className='lead-status'; }
+
+      fetch(endpoint, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(payload)
+      }).then(function(res){
+        if(!res.ok) throw new Error('HTTP '+res.status);
+        return res.json().catch(function(){ return {ok:true}; });
+      }).then(function(){
+        if(status){ status.textContent='Sent! George will review your scenario and follow up shortly.'; status.className='lead-status ok'; }
+        form.reset();
+        syncLeadSummary();
+      }).catch(function(){
+        showFallback();
+      }).finally(function(){
+        if(btn){ btn.disabled=false; btn.textContent='Send Scenario to George'; }
+      });
+    });
+  }
+
+  // ---- Wire all 6 calculators + share/send buttons ----
+  applyUrlParams();
+
+  var wiring=[
+    ['pay',runPayment], ['dscr',runDSCR], ['cmp',runCompare],
+    ['aff',runAfford], ['refi',runRefi], ['rb',runRentBuy]
+  ];
   wiring.forEach(function(w){
-    var form=document.querySelector('[data-calc="'+w[0]+'"]'); if(!form) return;
-    form.addEventListener('input',w[1]); form.addEventListener('change',w[1]);
-    form.addEventListener('submit',function(e){e.preventDefault(); w[1]();});
-    w[1]();
+    var key=w[0], fn=w[1];
+    var form=document.querySelector('[data-calc="'+key+'"]'); if(!form) return;
+    form.addEventListener('input', function(){ setActiveCalc(key); fn(); });
+    form.addEventListener('change', function(){ setActiveCalc(key); fn(); });
+    form.addEventListener('submit', function(e){ e.preventDefault(); setActiveCalc(key); fn(); });
+    fn();
   });
+
+  document.querySelectorAll('[data-share-calc]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var key=btn.getAttribute('data-share-calc');
+      var url=buildShareUrl('https://georgeseeley.com/calculators.html', key, getCalcValues(key), tracking);
+      copyText(url, btn, 'Link copied!');
+    });
+  });
+
+  document.querySelectorAll('[data-send-calc]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var key=btn.getAttribute('data-send-calc');
+      setActiveCalc(key);
+      var sec=$('lead-capture');
+      if(sec) sec.scrollIntoView({behavior:'smooth', block:'start'});
+      var nm=$('lead-name'); if(nm) setTimeout(function(){ nm.focus(); }, 350);
+    });
+  });
+
+  wireAgentBuilder();
+  wireLeadForm();
 })(typeof window!=='undefined'?window:this);
