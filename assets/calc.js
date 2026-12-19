@@ -271,6 +271,62 @@
 
   // ---- UI wiring (browser only) ----
   if(typeof document==='undefined') return;
+
+  // ---- Spanish localization (Dec 19, 2026, /es/calculadoras.html). English pages are unaffected. ----
+  var ES_PAGE = (function(){
+    try{
+      var d=document.documentElement;
+      return /^es\b/i.test(d.getAttribute('lang')||'') || (d.getAttribute('data-lang')||'').toLowerCase()==='es';
+    }catch(e){ return false; }
+  })();
+  var PAGE_BASE = ES_PAGE ? 'https://georgeseeley.com/es/calculadoras.html' : 'https://georgeseeley.com/calculators.html';
+  var ES_TEXT = {
+    'Results update as you type.':'Los resultados se actualizan mientras escribe.',
+    'Down payment must be less than the home price.':'El pago inicial debe ser menor que el precio de la casa.',
+    'Your monthly debts already use the full budget at that debt-to-income percentage.':'Sus deudas mensuales ya usan todo el presupuesto con ese porcentaje de deuda a ingreso.',
+    'The taxes, insurance, HOA, and mortgage insurance you entered use up the budget.':'Los impuestos, el seguro, la HOA y el seguro hipotecario que ingresó agotan el presupuesto.',
+    'Enter a purchase price greater than zero.':'Ingrese un precio de compra mayor que cero.',
+    'Down payment cannot be negative.':'El pago inicial no puede ser negativo.',
+    'Down payment must be less than the purchase price.':'El pago inicial debe ser menor que el precio de compra.',
+    'Monthly PITIA must be greater than zero.':'El PITIA mensual debe ser mayor que cero.',
+    'Enter a home price greater than zero.':'Ingrese un precio de la casa mayor que cero.',
+    'Down payment % must be between 0 and 99.9.':'El % de pago inicial debe estar entre 0 y 99.9.',
+    'a home price':'un precio de la casa',
+    'a down payment':'un pago inicial',
+    'an interest rate':'una tasa de interés',
+    'a purchase price':'un precio de compra',
+    'monthly market rent':'la renta mensual de mercado',
+    'your gross monthly income':'su ingreso mensual bruto',
+    'your monthly debt payments (0 if none)':'sus pagos mensuales de deudas (0 si no tiene)',
+    'a debt-to-income percentage':'un porcentaje de deuda a ingreso',
+    'your current loan balance':'el saldo actual de su préstamo',
+    'your current monthly principal & interest':'su capital e intereses mensuales actuales',
+    'years remaining on your current loan':'los años restantes de su préstamo actual',
+    'a new interest rate':'una nueva tasa de interés',
+    'a new loan term':'un plazo del nuevo préstamo',
+    'estimated closing costs (0 if none)':'los costos de cierre estimados (0 si no hay)',
+    'your monthly rent':'su renta mensual',
+    'how many years you would stay':'cuántos años se quedaría',
+    'Conventional down %':'el % de pago inicial convencional',
+    'Conventional rate':'la tasa convencional',
+    'FHA down %':'el % de pago inicial FHA',
+    'FHA rate':'la tasa FHA',
+    'VA down %':'el % de pago inicial VA',
+    'VA rate':'la tasa VA',
+    'Conventional':'Convencional',
+    'Enter numbers in a calculator above to attach a scenario summary.':'Ingrese números en una calculadora de arriba para adjuntar un resumen del escenario.',
+    'No monthly savings at these numbers':'Sin ahorros mensuales con estos números',
+    'Monthly Payment':'Pago mensual',
+    'DSCR / Investor Cash Flow':'DSCR / Flujo de efectivo para inversionistas',
+    'Loan Comparison (Conv vs FHA vs VA)':'Comparación de préstamos (Conv vs FHA vs VA)',
+    'Affordability':'¿Cuánto puedo pagar?',
+    'Refinance Break-Even':'Punto de equilibrio de refinanciamiento',
+    'Rent vs Buy':'Rentar vs comprar'
+  };
+  var ES_TIER = {strong:'Fuerte (1.25+)', standard:'Estándar (1.00\u20131.24)', low:'Por debajo de 1.0x'};
+  function tr2(en,es){ return ES_PAGE?es:en; }
+  function tr(s){ return (ES_PAGE && ES_TEXT.hasOwnProperty(s)) ? ES_TEXT[s] : s; }
+  function tierText(r){ return ES_PAGE ? (ES_TIER[r.tier]||r.tierLabel) : r.tierLabel; }
   var usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
   var usd2=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
   function $(id){return document.getElementById(id);}
@@ -279,7 +335,7 @@
   function rawVal(id){var el=$(id); return el?String(el.value).trim():'';}
   function setVal(id, v){var el=$(id); if(!el||v==null) return; el.value=String(v);}
 
-  var OK='Results update as you type.';
+  var OK=tr('Results update as you type.');
   var tracking={agent:'', utm_source:'', utm_medium:'', utm_campaign:''};
   var activeCalc='pay';
   var summaries={pay:'', dscr:'', cmp:'', aff:'', refi:'', rb:''};
@@ -297,14 +353,14 @@
     el.classList.toggle('err',!!isErr);
   }
   function missing(fields){
-    for(var i=0;i<fields.length;i++){ if(isNaN(val(fields[i][0]))) return 'Enter '+fields[i][1]+' to see an estimate.'; }
+    for(var i=0;i<fields.length;i++){ if(isNaN(val(fields[i][0]))) return ES_PAGE ? ('Ingrese '+tr(fields[i][1])+' para ver un estimado.') : ('Enter '+fields[i][1]+' to see an estimate.'); }
     return null;
   }
 
   function syncLeadSummary(){
     var sel=$('lead-calc'), pre=$('lead-summary-preview'), hid=$('lead-scenario-input');
     var key=(sel&&sel.value)?sel.value:activeCalc;
-    var txt=summaries[key]||'Enter numbers in a calculator above to attach a scenario summary.';
+    var txt=summaries[key]||tr('Enter numbers in a calculator above to attach a scenario summary.');
     if(pre) pre.textContent=txt;
     if(hid) hid.value=txt;
     if($('lead-active-calc')) $('lead-active-calc').value=CALC_LABELS[key]||key;
@@ -333,7 +389,7 @@
     if(m){ summaries.pay=''; syncLeadSummary(); return setRes('res-pay',null,m); }
     var r=calcPayment({price:val('pay-price'),down:val('pay-down'),rate:val('pay-rate'),years:val('pay-term'),
       taxYear:opt('pay-tax'),insYear:opt('pay-ins'),hoa:opt('pay-hoa'),mi:opt('pay-mi')});
-    if(r.error){ summaries.pay=''; syncLeadSummary(); return setRes('res-pay',null,r.error,true); }
+    if(r.error){ summaries.pay=''; syncLeadSummary(); return setRes('res-pay',null,tr(r.error),true); }
     setRes('res-pay',[usd2.format(r.total),usd2.format(r.pi),usd2.format(r.tax),usd2.format(r.ins),usd2.format(r.hoa),usd2.format(r.mi),
       usd.format(r.loan),r.ltv.toFixed(1)+'%',usd.format(r.totalInterest)],OK);
     summaries.pay='Monthly Payment | Price: '+usd.format(val('pay-price'))+' | Down: '+usd.format(val('pay-down'))+
@@ -356,16 +412,19 @@
     if(r.error){
       if(badge){ badge.textContent=''; badge.className='dscr-badge'; }
       summaries.dscr=''; syncLeadSummary();
-      return setRes('res-dscr',null,r.error,true);
+      return setRes('res-dscr',null,tr(r.error),true);
     }
     if(badge){
-      badge.textContent=r.tierLabel;
+      badge.textContent=tierText(r);
       badge.className='dscr-badge '+r.tier;
     }
     var cfSign=r.netMonthly>=0?'+':'-';
     var acfSign=r.annualCashFlow>=0?'+':'-';
-    var status='DSCR = Rent ('+usd2.format(val('dscr-rent'))+') / PITIA ('+usd2.format(r.pitia)+'). '+
-      (r.reserve>0?('Net cash flow also deducts '+usd2.format(r.reserve)+'/mo reserve.'):OK);
+    var status=ES_PAGE
+      ? ('DSCR = renta ('+usd2.format(val('dscr-rent'))+') / PITIA ('+usd2.format(r.pitia)+'). '+
+        (r.reserve>0?('El flujo de efectivo neto también resta '+usd2.format(r.reserve)+'/mes de reserva.'):OK))
+      : ('DSCR = Rent ('+usd2.format(val('dscr-rent'))+') / PITIA ('+usd2.format(r.pitia)+'). '+
+        (r.reserve>0?('Net cash flow also deducts '+usd2.format(r.reserve)+'/mo reserve.'):OK));
     setRes('res-dscr',[
       r.dscr.toFixed(2)+'x',
       cfSign+usd2.format(Math.abs(r.netMonthly)),
@@ -378,7 +437,7 @@
     ], status);
     summaries.dscr='DSCR Investor | Price: '+usd.format(val('dscr-price'))+' | Down: '+usd.format(r.downAmt)+
       ' | Loan: '+usd.format(r.loan)+' ('+r.ltv.toFixed(1)+'% LTV) | Rate: '+val('dscr-rate')+'% ('+val('dscr-term')+'yr)'+
-      ' | Rent: '+usd2.format(val('dscr-rent'))+'/mo | PITIA: '+usd2.format(r.pitia)+'/mo | DSCR: '+r.dscr.toFixed(2)+'x ('+r.tierLabel+')'+
+      ' | Rent: '+usd2.format(val('dscr-rent'))+'/mo | PITIA: '+usd2.format(r.pitia)+'/mo | DSCR: '+r.dscr.toFixed(2)+'x ('+tierText(r)+')'+
       ' | Net Cash Flow: '+cfSign+usd2.format(Math.abs(r.netMonthly))+'/mo';
     syncLeadSummary();
   }
@@ -422,7 +481,7 @@
       fhaDownPct:val('cmp-fha-down'), fhaRate:val('cmp-fha-rate'),
       vaDownPct:val('cmp-va-down'), vaRate:val('cmp-va-rate')
     });
-    if(r.error) return clearTable(r.error,true);
+    if(r.error) return clearTable(tr(r.error),true);
     function fillCol(p, obj){
       var map={
         down: obj.downPct.toFixed(1)+'% ('+usd.format(obj.downAmt)+')',
@@ -446,7 +505,9 @@
       t.classList.toggle('lowest', sel.length>1 && sel.indexOf(k)>=0 && Math.abs(r[k].total-min)<0.005);
     });
     el.classList.remove('err');
-    if(h) h.textContent=(sel.length>1?'Side-by-side estimate':'Estimate')+' using your example rates. FHA includes 1.75% financed UFMIP; VA includes financed funding fee unless exempt.';
+    if(h) h.textContent=ES_PAGE
+      ? ((sel.length>1?'Estimado lado a lado':'Estimado')+' con sus tasas de ejemplo. FHA incluye el 1.75% de UFMIP financiado; VA incluye la comisión de financiamiento financiada, salvo que esté exento.')
+      : ((sel.length>1?'Side-by-side estimate':'Estimate')+' using your example rates. FHA includes 1.75% financed UFMIP; VA includes financed funding fee unless exempt.');
     summaries.cmp='Loan Comparison | Price: '+usd.format(val('cmp-price'))+' ('+val('cmp-term')+'yr, credit '+($('cmp-credit')?$('cmp-credit').value:'')+')'+
       sel.map(function(k){ return ' | '+CMP_NAMES[k].replace('Conventional','Conv')+' ('+r[k].downPct+'% @ '+r[k].rate+'%): '+usd2.format(r[k].total)+'/mo'; }).join('');
     syncLeadSummary();
@@ -457,7 +518,7 @@
     if(m){ summaries.aff=''; syncLeadSummary(); return setRes('res-aff',null,m); }
     var r=calcAfford({income:val('aff-income'),debts:val('aff-debts'),dti:val('aff-dti'),rate:val('aff-rate'),years:val('aff-term'),
       down:opt('aff-down'),taxIns:opt('aff-taxins'),hoa:opt('aff-hoa'),mi:opt('aff-mi')});
-    if(r.error){ summaries.aff=''; syncLeadSummary(); return setRes('res-aff',null,r.error,true); }
+    if(r.error){ summaries.aff=''; syncLeadSummary(); return setRes('res-aff',null,tr(r.error),true); }
     setRes('res-aff',[usd.format(r.price),usd2.format(r.maxTotal),usd2.format(r.maxPI),usd.format(r.loan)],OK);
     summaries.aff='Affordability | Gross Income: '+usd.format(val('aff-income'))+'/mo | Debts: '+usd.format(val('aff-debts'))+'/mo | DTI: '+val('aff-dti')+'%'+
       ' | Rate: '+val('aff-rate')+'% ('+val('aff-term')+'yr) | Down: '+usd.format(opt('aff-down'))+' | Est. Price Ceiling: '+usd.format(r.price)+' (Max Housing: '+usd2.format(r.maxTotal)+'/mo)';
@@ -469,9 +530,11 @@
     if(m){ summaries.refi=''; syncLeadSummary(); return setRes('res-refi',null,m); }
     var r=calcRefi({balance:val('refi-balance'),curPI:val('refi-curpi'),remYears:val('refi-rem'),newRate:val('refi-rate'),newYears:val('refi-term'),
       closing:val('refi-closing'),rollIn:$('refi-roll').checked});
-    var be=r.breakEvenMonths===null?'No monthly savings at these numbers':(r.breakEvenMonths.toFixed(0)+' months ('+(r.breakEvenMonths/12).toFixed(1)+' years)');
-    var cmp=r.diff>=0?('Total payments are about '+usd.format(r.diff)+' lower with the refinance'):('Total payments are about '+usd.format(-r.diff)+' higher with the refinance');
-    setRes('res-refi',[usd2.format(r.newPI),(r.savings>=0?'-':'+')+usd2.format(Math.abs(r.savings)),be,usd.format(r.newLoan),usd.format(r.keepTotal),usd.format(r.refiTotal)],cmp+' over the full terms entered.');
+    var be=r.breakEvenMonths===null?tr('No monthly savings at these numbers'):(ES_PAGE?(r.breakEvenMonths.toFixed(0)+' meses ('+(r.breakEvenMonths/12).toFixed(1)+' años)'):(r.breakEvenMonths.toFixed(0)+' months ('+(r.breakEvenMonths/12).toFixed(1)+' years)'));
+    var cmp=ES_PAGE
+      ? (r.diff>=0?('Los pagos totales son aproximadamente '+usd.format(r.diff)+' menores con el refinanciamiento'):('Los pagos totales son aproximadamente '+usd.format(-r.diff)+' mayores con el refinanciamiento'))
+      : (r.diff>=0?('Total payments are about '+usd.format(r.diff)+' lower with the refinance'):('Total payments are about '+usd.format(-r.diff)+' higher with the refinance'));
+    setRes('res-refi',[usd2.format(r.newPI),(r.savings>=0?'-':'+')+usd2.format(Math.abs(r.savings)),be,usd.format(r.newLoan),usd.format(r.keepTotal),usd.format(r.refiTotal)],cmp+(ES_PAGE?' durante los plazos completos ingresados.':' over the full terms entered.'));
     summaries.refi='Refinance Break-Even | Balance: '+usd.format(val('refi-balance'))+' | Current P&I: '+usd2.format(val('refi-curpi'))+
       ' | New Rate: '+val('refi-rate')+'% ('+val('refi-term')+'yr) | New P&I: '+usd2.format(r.newPI)+' | Monthly Change: '+(r.savings>=0?'-':'+')+usd2.format(Math.abs(r.savings))+' | Break-even: '+be;
     syncLeadSummary();
@@ -483,8 +546,10 @@
     var r=calcRentBuy({rent:val('rb-rent'),rentGrowth:opt('rb-rentg'),price:val('rb-price'),down:val('rb-down'),rate:val('rb-rate'),years:val('rb-term'),
       taxYear:opt('rb-tax'),insYear:opt('rb-ins'),hoa:opt('rb-hoa'),maintPct:opt('rb-maint'),appreciation:opt('rb-appr'),sellPct:opt('rb-sell'),
       closing:opt('rb-closing'),stayYears:val('rb-years')});
-    if(r.error){ summaries.rb=''; syncLeadSummary(); return setRes('res-rb',null,r.error,true); }
-    var msg=r.diff>=0?('Over '+r.N+' years, owning comes out about '+usd.format(r.diff)+' lower in net cost than renting, using your assumptions.'):('Over '+r.N+' years, renting comes out about '+usd.format(-r.diff)+' lower in cost than owning, using your assumptions.');
+    if(r.error){ summaries.rb=''; syncLeadSummary(); return setRes('res-rb',null,tr(r.error),true); }
+    var msg=ES_PAGE
+      ? (r.diff>=0?('En '+r.N+' años, ser propietario resulta aproximadamente '+usd.format(r.diff)+' menos costoso en costo neto que rentar, según sus supuestos.'):('En '+r.N+' años, rentar resulta aproximadamente '+usd.format(-r.diff)+' menos costoso que ser propietario, según sus supuestos.'))
+      : (r.diff>=0?('Over '+r.N+' years, owning comes out about '+usd.format(r.diff)+' lower in net cost than renting, using your assumptions.'):('Over '+r.N+' years, renting comes out about '+usd.format(-r.diff)+' lower in cost than owning, using your assumptions.'));
     setRes('res-rb',[usd.format(r.rent),usd.format(r.ownNet),usd2.format(r.pi),usd.format(r.value),usd.format(r.proceeds)],msg);
     summaries.rb='Rent vs Buy ('+r.N+' yrs) | Rent: '+usd.format(val('rb-rent'))+'/mo | Price: '+usd.format(val('rb-price'))+' | Down: '+usd.format(val('rb-down'))+
       ' | Rate: '+val('rb-rate')+'% | Total Rent: '+usd.format(r.rent)+' vs Net Own Cost: '+usd.format(r.ownNet);
@@ -561,7 +626,7 @@
     if(p.agent){
       var banner=$('agent-banner'), btxt=$('agent-banner-text');
       if(banner&&btxt){
-        btxt.textContent='Shared with you by '+p.agent+' & George Seeley (NMLS #182933)';
+        btxt.textContent=ES_PAGE?('Escenario compartido por '+p.agent+' y George Seeley (NMLS #182933)'):('Shared with you by '+p.agent+' & George Seeley (NMLS #182933)');
         banner.hidden=false;
       }
     }
@@ -683,12 +748,12 @@
         if(sl) tr.utm_source='agent-'+sl;
       }
       if(rawVal('ab-campaign')) tr.utm_campaign=rawVal('ab-campaign');
-      var url=buildShareUrl('https://georgeseeley.com/calculators.html', calcKey, vals, tr);
+      var url=buildShareUrl(PAGE_BASE, calcKey, vals, tr);
       if($('ab-output')) $('ab-output').value=url;
       if($('ab-banner-preview')){
-        $('ab-banner-preview').textContent=name
-          ? ('Banner preview: "Shared with you by '+name+' & George Seeley (NMLS #182933)"')
-          : 'Enter your name to add a co-brand banner for your buyer.';
+        $('ab-banner-preview').textContent=ES_PAGE
+          ? (name ? ('Vista previa del banner: "Escenario compartido por '+name+' y George Seeley (NMLS #182933)"') : 'Ingrese su nombre para agregar un banner con su nombre y el de George para su comprador.')
+          : (name ? ('Banner preview: "Shared with you by '+name+' & George Seeley (NMLS #182933)"') : 'Enter your name to add a co-brand banner for your buyer.');
       }
     }
     box.addEventListener('input', updateAgentLink);
@@ -696,7 +761,7 @@
     var copyBtn=$('ab-copy');
     if(copyBtn) copyBtn.addEventListener('click', function(){
       updateAgentLink();
-      if($('ab-output')) copyText($('ab-output').value, copyBtn, 'Link copied!', 'Link copied to clipboard');
+      if($('ab-output')) copyText($('ab-output').value, copyBtn, tr2('Link copied!','¡Enlace copiado!'), tr2('Link copied to clipboard','¡¡Enlace copiado al portapapeles!').replace('¡¡','¡'));
     });
     updateAgentLink();
   }
@@ -718,7 +783,7 @@
       var notes=sanitizeText(rawVal('lead-notes'), 600);
       var honey=rawVal('lead-company-website');
       if(!name||!email||email.indexOf('@')<1){
-        if(status){ status.textContent='Please enter your name and a valid email address.'; status.className='lead-status err'; }
+        if(status){ status.textContent=tr2('Please enter your name and a valid email address.','Por favor ingrese su nombre y un correo electrónico válido.'); status.className='lead-status err'; }
         return;
       }
       var payload={
@@ -732,12 +797,16 @@
         utm_campaign:rawVal('lead-utm-campaign'),
         page_url:rawVal('lead-page-url')
       };
+      if(ES_PAGE){
+        payload.active_calc='[Español] '+(payload.active_calc||'');
+        payload.scenario_summary='[Español] '+(payload.scenario_summary||'');
+      }
       var endpoint=window.GS_LEAD_ENDPOINT||form.getAttribute('data-endpoint')||'';
 
       function showFallback(){
-        var subj='[Website Calculator Lead] '+payload.active_calc+' - '+payload.name;
+        var subj=(ES_PAGE?'[Website Calculator Lead] [Español] ':'[Website Calculator Lead] ')+payload.active_calc+' - '+payload.name;
         var bodyLines=[
-          'Source: georgeseeley.com/calculators.html',
+          (ES_PAGE?'Source: georgeseeley.com/es/calculadoras.html':'Source: georgeseeley.com/calculators.html'),
           'Calculator: '+payload.active_calc,
           'Referring Agent: '+(payload.agent||'None'),
           'UTM Source: '+(payload.utm_source||'direct'),
@@ -756,14 +825,14 @@
         var mailLink=$('lead-mailto');
         if(mailLink) mailLink.href='mailto:gseeley@plmnow.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(bodyTxt);
         var copyBtn=$('lead-copy-scenario');
-        if(copyBtn) copyBtn.onclick=function(){ copyText(subj+'\n\n'+bodyTxt, copyBtn, 'Copied!', 'Scenario copied to clipboard'); };
-        if(status){ status.textContent='Direct web submit is not active yet — use one click below to email George with your numbers pre-filled:'; status.className='lead-status'; }
+        if(copyBtn) copyBtn.onclick=function(){ copyText(subj+'\n\n'+bodyTxt, copyBtn, tr2('Copied!','¡Copiado!'), tr2('Scenario copied to clipboard','Escenario copiado al portapapeles')); };
+        if(status){ status.textContent=tr2('Direct web submit is not active yet — use one click below to email George with your numbers pre-filled:','El envío directo aún no está activo; use un clic abajo para enviar un correo a George con sus números precargados:'); status.className='lead-status'; }
         if(fallback) fallback.hidden=false;
       }
 
       if(!endpoint){ showFallback(); return; }
-      if(btn){ btn.disabled=true; btn.textContent='Sending...'; }
-      if(status){ status.textContent='Sending your scenario to George...'; status.className='lead-status'; }
+      if(btn){ btn.disabled=true; btn.textContent=tr2('Sending...','Enviando...'); }
+      if(status){ status.textContent=tr2('Sending your scenario to George...','Enviando su escenario a George...'); status.className='lead-status'; }
 
       fetch(endpoint, {
         method:'POST',
@@ -773,13 +842,13 @@
         if(!res.ok) throw new Error('HTTP '+res.status);
         return res.json().catch(function(){ return {ok:true}; });
       }).then(function(){
-        if(status){ status.textContent='Sent! George will review your scenario and follow up shortly.'; status.className='lead-status ok'; }
+        if(status){ status.textContent=tr2('Sent! George will review your scenario and follow up shortly.','¡Enviado! George revisará su escenario y se comunicará pronto.'); status.className='lead-status ok'; }
         form.reset();
         syncLeadSummary();
       }).catch(function(){
         showFallback();
       }).finally(function(){
-        if(btn){ btn.disabled=false; btn.textContent='Send Scenario to George'; }
+        if(btn){ btn.disabled=false; btn.textContent=tr2('Send Scenario to George','Enviar escenario a George'); }
       });
     });
   }
@@ -803,8 +872,8 @@
   document.querySelectorAll('[data-share-calc]').forEach(function(btn){
     btn.addEventListener('click', function(){
       var key=btn.getAttribute('data-share-calc');
-      var url=buildShareUrl('https://georgeseeley.com/calculators.html', key, getCalcValues(key), tracking);
-      copyText(url, btn, 'Link copied!', 'Link copied to clipboard');
+      var url=buildShareUrl(PAGE_BASE, key, getCalcValues(key), tracking);
+      copyText(url, btn, tr2('Link copied!','¡Enlace copiado!'), tr2('Link copied to clipboard','¡Enlace copiado al portapapeles!'));
     });
   });
 
