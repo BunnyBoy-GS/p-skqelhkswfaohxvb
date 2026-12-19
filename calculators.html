@@ -45,7 +45,7 @@
 <link rel="icon" href="assets/img/BlueWhiteFavicon.png">
 <link rel="preload" href="assets/fonts/font-5a0c41a5.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/font-73509053.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=20261219f">
+<link rel="stylesheet" href="assets/site.css?v=20261219g">
 <script type="application/ld+json">{
  "@context": "https://schema.org",
  "@type": "BreadcrumbList",
@@ -352,9 +352,12 @@ gtag('js',new Date());gtag('config',ID,{'anonymize_ip':true})}})();</script>
 <label for="ab-hoa">Monthly HOA ($ optional)<input type="text" inputmode="decimal" id="ab-hoa" placeholder="e.g. 50" autocomplete="off"></label>
 <label for="ab-rent">Monthly rent ($ for DSCR)<input type="text" inputmode="decimal" id="ab-rent" placeholder="e.g. 3200" autocomplete="off"></label>
 <label for="ab-campaign">Campaign tag (optional)<input type="text" id="ab-campaign" placeholder="e.g. open-house" autocomplete="off"></label>
+<label for="ab-prop">Property / Offer label (optional)<input type="text" id="ab-prop" maxlength="80" placeholder="e.g. 456 Oak St or Pre-Qual Baseline" autocomplete="off"></label>
 </div>
 <p class="note" id="ab-banner-preview" style="margin:12px 0 0"></p>
 <div class="ab-out"><input type="text" id="ab-output" readonly aria-label="Generated agent calculator link"><button type="button" class="calc-btn primary" id="ab-copy">Copy Agent Link</button></div>
+<div class="ab-qr-row"><button type="button" class="calc-btn" id="ab-qr">Download Flyer QR (PNG)</button></div>
+<div class="ab-qr-preview" id="ab-qr-preview" hidden><canvas id="ab-qr-canvas" width="640" height="640" role="img" aria-label="QR code for the generated link"></canvas><p class="note" id="ab-qr-status" style="margin:8px 0 4px"></p><p class="ab-qr-url" id="ab-qr-url"></p><a class="calc-btn primary" id="ab-qr-download" download="flyer-qr.png" href="#">Save QR PNG</a></div>
 </div>
 </details>
 
@@ -403,7 +406,7 @@ gtag('js',new Date());gtag('config',ID,{'anonymize_ip':true})}})();</script>
 <p class="note">Booking a call does not start an application. This page does not collect or store any personal information.</p></div>
 </div></div></section>
 <section class="block"><div class="wrap"><h2 class="center" style="margin-bottom:28px">Next steps</h2><div class="rel-grid"><a class="rel-card" href="loan-programs.html"><strong>Loan Programs</strong><span>Compare the programs I can help with.</span></a><a class="rel-card" href="dscr-investor-loans.html"><strong>DSCR Investor Loans</strong><span>Qualify on rental cash flow instead of personal income.</span></a><a class="rel-card" href="faq.html"><strong>FAQ</strong><span>Answers to common questions.</span></a></div></div></section><section class="cta-band"><div class="wrap"><h2>Want the real numbers?</h2><p>These calculators give you a rough idea. A pre-approval or a quick call gets you numbers based on your actual situation.</p>
-<div class="btns"><a class="btn" href="https://prioritylendinghomeloans.mymortgage-online.com/loan-app/?siteId=2797885638&amp;lar=george&amp;workFlowId=126188" target="_blank" rel="noopener">Get Pre-Approved</a><a class="btn ghost" href="tel:5209779775">Call 520-977-9775</a><a class="btn ghost" href="https://bookings.cloud.microsoft/bookwithme/user/f88b895638ec4ed3861300f0024ee538@plmnow.com/meetingtype/JWhEvWxzg02gy2_48STqYw2?anonymous&amp;ismsaljsauthenabled&amp;ep=mLinkFromTile" target="_blank" rel="noopener">Book a call</a></div></div></section><script src="assets/calc.js?v=20261219f" defer></script></main>
+<div class="btns"><a class="btn" href="https://prioritylendinghomeloans.mymortgage-online.com/loan-app/?siteId=2797885638&amp;lar=george&amp;workFlowId=126188" target="_blank" rel="noopener">Get Pre-Approved</a><a class="btn ghost" href="tel:5209779775">Call 520-977-9775</a><a class="btn ghost" href="https://bookings.cloud.microsoft/bookwithme/user/f88b895638ec4ed3861300f0024ee538@plmnow.com/meetingtype/JWhEvWxzg02gy2_48STqYw2?anonymous&amp;ismsaljsauthenabled&amp;ep=mLinkFromTile" target="_blank" rel="noopener">Book a call</a></div></div></section><script src="assets/qr.js?v=20261219g" defer></script><script src="assets/calc.js?v=20261219g" defer></script></main>
 <footer class="site"><div class="wrap">
 <div class="cols">
 <div class="fcol"><p class="fh">George Seeley</p><p>Senior Mortgage Consultant<br>NMLS #182933<br>Licensed in Arizona and Texas</p>
