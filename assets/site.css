@@ -414,3 +414,14 @@ footer.site .ga-opt-btn:focus-visible{outline:2px solid #7ec723;outline-offset:2
 .cmp-card-row.strong{background:#e9f1f8}
 .cmp-card-row.strong dt{color:#112e4b;font-weight:500}
 .cmp-card-row.strong dd{font-family:'Montserrat',sans-serif;font-weight:700;color:#112e4b;font-size:1.25rem}
+
+/* Offer label / baseline reset / flyer QR (Dec 19, 2026) */
+.agent-banner .baseline-reset{background:#fff;color:#15385c;border:1px solid #9fb3c6;font-weight:500}
+.agent-banner .baseline-reset[hidden]{display:none}
+.agent-banner .baseline-reset:hover{background:#f4f6f8}
+.agent-builder .ab-qr-row{margin-top:12px}
+.agent-builder .ab-qr-preview{margin-top:14px;padding:16px;background:#f4f6f8;border:1px solid #e4e9ee;border-radius:4px;text-align:center}
+.agent-builder .ab-qr-preview[hidden]{display:none}
+.agent-builder .ab-qr-preview canvas{width:220px;height:220px;max-width:100%;background:#fff;border:1px solid #e4e9ee;image-rendering:pixelated}
+.agent-builder .ab-qr-url{font-size:.8rem;color:#5b6b7a;word-break:break-all;margin:0 0 10px}
+@media(max-width:719px){.agent-banner .baseline-reset,.agent-builder .ab-qr-row .calc-btn,.agent-builder .ab-qr-preview .calc-btn{width:100%}}

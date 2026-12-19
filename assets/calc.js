@@ -213,7 +213,7 @@
   }
   function parseShareParams(searchStr){
     var raw=String(searchStr||'').replace(/^\?/,'');
-    var out={calc:null, fields:{}, agent:'', utm_source:'', utm_medium:'', utm_campaign:''};
+    var out={calc:null, fields:{}, agent:'', prop:'', utm_source:'', utm_medium:'', utm_campaign:''};
     if(!raw) return out;
     var sp=new URLSearchParams(raw);
     sp.forEach(function(v, k){
@@ -225,6 +225,8 @@
         out.calc=CALC_ALIASES[clean.toLowerCase()]||null;
       }else if(key==='agent'){
         out.agent=sanitizeText(v, 60);
+      }else if(key==='prop'){
+        out.prop=sanitizeText(v, 80);
       }else if(key==='utm_source'||key==='utm_medium'||key==='utm_campaign'){
         out[key]=sanitizeText(v, 80);
       }else{
@@ -248,7 +250,7 @@
       });
     }
     if(tracking){
-      ['agent','utm_source','utm_medium','utm_campaign'].forEach(function(tk){
+      ['agent','prop','utm_source','utm_medium','utm_campaign'].forEach(function(tk){
         if(tracking[tk]){
           var c=sanitizeText(tracking[tk], tk==='agent'?60:80);
           if(c) sp.set(tk, c);
@@ -259,12 +261,49 @@
     return qs ? (base+'?'+qs) : base;
   }
 
+  // ---- Property / offer label banner text (Dec 19, 2026) ----
+  function bannerText(agent, prop, es){
+    agent=sanitizeText(agent,60); prop=sanitizeText(prop,80);
+    var who;
+    if(prop){
+      if(agent) who=es?('Escenario compartido por '+agent+' y George Seeley (NMLS #182933)'):('Scenario shared by '+agent+' & George Seeley (NMLS #182933)');
+      else who=es?'Escenario de George Seeley (NMLS #182933)':'Scenario from George Seeley (NMLS #182933)';
+      return prop+' \u2014 '+who;
+    }
+    if(agent) return es?('Escenario compartido por '+agent+' y George Seeley (NMLS #182933)'):('Shared with you by '+agent+' & George Seeley (NMLS #182933)');
+    return '';
+  }
+  // ---- Pre-qual baseline snapshot helpers (pure) ----
+  var PREFILL_SKIP={calc:1, agent:1, prop:1, utm_source:1, utm_medium:1, utm_campaign:1};
+  function hasPrefillParams(parsed){
+    if(!parsed) return false;
+    var f=parsed.fields||{};
+    return Object.keys(f).some(function(k){ return !PREFILL_SKIP[k] && String(f[k]).trim()!==''; });
+  }
+  function snapshotInputs(list){
+    // list: array of {id, value, checked?, type?}
+    var out={};
+    (list||[]).forEach(function(it){
+      if(!it||!it.id) return;
+      out[it.id]=(it.type==='checkbox')?(it.checked?'1':'0'):String(it.value==null?'':it.value);
+    });
+    return out;
+  }
+  function sameSnapshot(a,b){
+    if(!a||!b) return false;
+    var ka=Object.keys(a), kb=Object.keys(b);
+    if(ka.length!==kb.length) return false;
+    for(var i=0;i<ka.length;i++){ if(!b.hasOwnProperty(ka[i])||a[ka[i]]!==b[ka[i]]) return false; }
+    return true;
+  }
+
   var API={
     pmt:pmt, pv:pv, balanceAfter:balanceAfter, round2:round2,
     calcPayment:calcPayment, calcAfford:calcAfford, calcRefi:calcRefi, calcRentBuy:calcRentBuy,
     calcDSCR:calcDSCR, calcCompare:calcCompare,
     convPmiAnnualRate:convPmiAnnualRate, fhaAnnualMipRate:fhaAnnualMipRate, vaFundingFeeRate:vaFundingFeeRate,
-    parseLoans:parseLoans, loansParam:loansParam, sanitizeText:sanitizeText, slugify:slugify, parseShareParams:parseShareParams, buildShareUrl:buildShareUrl
+    parseLoans:parseLoans, loansParam:loansParam, sanitizeText:sanitizeText, slugify:slugify, parseShareParams:parseShareParams, buildShareUrl:buildShareUrl,
+    bannerText:bannerText, snapshotInputs:snapshotInputs, sameSnapshot:sameSnapshot, hasPrefillParams:hasPrefillParams
   };
   if(typeof module!=='undefined'&&module.exports){ module.exports=API; }
   root.PLCalc=API;
@@ -336,7 +375,9 @@
   function setVal(id, v){var el=$(id); if(!el||v==null) return; el.value=String(v);}
 
   var OK=tr('Results update as you type.');
-  var tracking={agent:'', utm_source:'', utm_medium:'', utm_campaign:''};
+  var tracking={agent:'', prop:'', utm_source:'', utm_medium:'', utm_campaign:''};
+  var baseline=null; // pre-qual baseline snapshot (only when URL pre-filled calculator values)
+  var baselineWanted=false;
   var activeCalc='pay';
   var summaries={pay:'', dscr:'', cmp:'', aff:'', refi:'', rb:''};
   var CALC_LABELS={
@@ -362,7 +403,7 @@
     var key=(sel&&sel.value)?sel.value:activeCalc;
     var txt=summaries[key]||tr('Enter numbers in a calculator above to attach a scenario summary.');
     if(pre) pre.textContent=txt;
-    if(hid) hid.value=txt;
+    if(hid) hid.value=tracking.prop ? ('Property/Offer: '+tracking.prop+'\n'+txt) : txt;
     if($('lead-active-calc')) $('lead-active-calc').value=CALC_LABELS[key]||key;
     if($('lead-agent')) $('lead-agent').value=tracking.agent||'';
     if($('lead-utm-source')) $('lead-utm-source').value=tracking.utm_source||'';
@@ -619,17 +660,19 @@
   function applyUrlParams(){
     var p=parseShareParams(window.location.search);
     tracking.agent=p.agent;
+    tracking.prop=p.prop||'';
     tracking.utm_source=p.utm_source;
     tracking.utm_medium=p.utm_medium;
     tracking.utm_campaign=p.utm_campaign;
 
-    if(p.agent){
+    if(p.agent||p.prop){
       var banner=$('agent-banner'), btxt=$('agent-banner-text');
       if(banner&&btxt){
-        btxt.textContent=ES_PAGE?('Escenario compartido por '+p.agent+' y George Seeley (NMLS #182933)'):('Shared with you by '+p.agent+' & George Seeley (NMLS #182933)');
+        btxt.textContent=bannerText(p.agent, p.prop, ES_PAGE);
         banner.hidden=false;
       }
     }
+    baselineWanted=hasPrefillParams(p);
 
     var f=p.fields, c=p.calc;
     // Apply shared property fields to relevant calculators
@@ -730,6 +773,87 @@
     }
   }
 
+  // ---- Reset to Pre-Qual Baseline (Dec 19, 2026) ----
+  function calcControls(){
+    return Array.prototype.slice.call(document.querySelectorAll('.calc input, .calc select'));
+  }
+  function currentSnapshot(){
+    return snapshotInputs(calcControls().map(function(el){
+      return {id:el.id||el.name, type:el.type, value:el.value, checked:el.checked};
+    }));
+  }
+  function resetButton(){
+    var b=$('baseline-reset');
+    if(b) return b;
+    var banner=$('agent-banner'); if(!banner) return null;
+    b=document.createElement('button');
+    b.type='button'; b.id='baseline-reset'; b.className='calc-btn baseline-reset';
+    b.textContent=ES_PAGE?'Restablecer escenario inicial':'Reset to Pre-Qual Baseline';
+    b.hidden=true;
+    b.addEventListener('click', function(){
+      if(!baseline) return;
+      calcControls().forEach(function(el){
+        var k=el.id||el.name;
+        if(!baseline.hasOwnProperty(k)) return;
+        if(el.type==='checkbox') el.checked=(baseline[k]==='1'); else el.value=baseline[k];
+      });
+      recalcAll();
+      updateResetButton();
+    });
+    var cta=banner.querySelector('a');
+    if(cta) banner.insertBefore(b, cta); else banner.appendChild(b);
+    return b;
+  }
+  function recalcAll(){
+    [['pay',runPayment],['dscr',runDSCR],['cmp',runCompare],['aff',runAfford],['refi',runRefi],['rb',runRentBuy]].forEach(function(w){
+      if(document.querySelector('[data-calc="'+w[0]+'"]')) w[1]();
+    });
+    syncLeadSummary();
+  }
+  function updateResetButton(){
+    if(!baseline) return;
+    var b=resetButton(); if(!b) return;
+    var changed=!sameSnapshot(baseline, currentSnapshot());
+    b.hidden=!changed;
+    var banner=$('agent-banner');
+    if(banner && changed) banner.hidden=false;
+  }
+  function setupBaseline(){
+    if(!baselineWanted) { baseline=null; return; }
+    baseline=currentSnapshot();
+    resetButton();
+    document.querySelectorAll('.calc').forEach(function(box){
+      box.addEventListener('input', function(){ setTimeout(updateResetButton, 0); });
+      box.addEventListener('change', function(){ setTimeout(updateResetButton, 0); });
+    });
+    updateResetButton();
+  }
+
+  // ---- Flyer QR code (client-side only, assets/qr.js = qrcode-generator, MIT) ----
+  function qrMatrix(text){
+    var lib=(typeof window!=='undefined')&&window.qrcode;
+    if(!lib) return null;
+    try{ if(lib.stringToBytesFuncs&&lib.stringToBytesFuncs['UTF-8']) lib.stringToBytes=lib.stringToBytesFuncs['UTF-8']; }catch(e){}
+    var q=lib(0,'M');
+    q.addData(String(text||''));
+    q.make();
+    var n=q.getModuleCount(), rows=[];
+    for(var r=0;r<n;r++){ var row=[]; for(var c=0;c<n;c++) row.push(q.isDark(r,c)?1:0); rows.push(row); }
+    return rows;
+  }
+  function drawQR(canvas, text, size){
+    var m=qrMatrix(text); if(!m||!canvas) return false;
+    var n=m.length, quiet=4, total=n+quiet*2;
+    var scale=Math.max(1, Math.ceil(size/total));
+    var px=scale*total;
+    canvas.width=px; canvas.height=px;
+    var ctx=canvas.getContext('2d');
+    ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,px,px);
+    ctx.fillStyle='#000000';
+    for(var r=0;r<n;r++) for(var c=0;c<n;c++) if(m[r][c]) ctx.fillRect((c+quiet)*scale,(r+quiet)*scale,scale,scale);
+    return true;
+  }
+
   // ---- Agent Custom Link Builder ----
   function wireAgentBuilder(){
     var box=$('agent-builder'); if(!box) return;
@@ -748,12 +872,15 @@
         if(sl) tr.utm_source='agent-'+sl;
       }
       if(rawVal('ab-campaign')) tr.utm_campaign=rawVal('ab-campaign');
+      var propLabel=sanitizeText(rawVal('ab-prop'), 80);
+      if(propLabel) tr.prop=propLabel;
       var url=buildShareUrl(PAGE_BASE, calcKey, vals, tr);
       if($('ab-output')) $('ab-output').value=url;
       if($('ab-banner-preview')){
-        $('ab-banner-preview').textContent=ES_PAGE
-          ? (name ? ('Vista previa del banner: "Escenario compartido por '+name+' y George Seeley (NMLS #182933)"') : 'Ingrese su nombre para agregar un banner con su nombre y el de George para su comprador.')
-          : (name ? ('Banner preview: "Shared with you by '+name+' & George Seeley (NMLS #182933)"') : 'Enter your name to add a co-brand banner for your buyer.');
+        var btxt2=bannerText(name, propLabel, ES_PAGE);
+        $('ab-banner-preview').textContent=btxt2
+          ? ((ES_PAGE?'Vista previa del banner: "':'Banner preview: "')+btxt2+'"')
+          : (ES_PAGE?'Ingrese su nombre para agregar un banner con su nombre y el de George para su comprador.':'Enter your name to add a co-brand banner for your buyer.');
       }
     }
     box.addEventListener('input', updateAgentLink);
@@ -762,6 +889,27 @@
     if(copyBtn) copyBtn.addEventListener('click', function(){
       updateAgentLink();
       if($('ab-output')) copyText($('ab-output').value, copyBtn, tr2('Link copied!','¡Enlace copiado!'), tr2('Link copied to clipboard','¡¡Enlace copiado al portapapeles!').replace('¡¡','¡'));
+    });
+    var qrBtn=$('ab-qr');
+    if(qrBtn) qrBtn.addEventListener('click', function(){
+      updateAgentLink();
+      var url=$('ab-output')?$('ab-output').value:'';
+      var wrap=$('ab-qr-preview'), cv=$('ab-qr-canvas');
+      var st=$('ab-qr-status');
+      if(!cv||!drawQR(cv, url, 640)){
+        if(wrap) wrap.hidden=false;
+        if(st) st.textContent=ES_PAGE?'No se pudo generar el código QR.':'Could not generate the QR code.';
+        return;
+      }
+      if(wrap) wrap.hidden=false;
+      var lbl=$('ab-qr-url'); if(lbl) lbl.textContent=url;
+      var dl=$('ab-qr-download');
+      if(dl){
+        try{ dl.href=cv.toDataURL('image/png'); }catch(e){}
+        var nm=slugify(rawVal('ab-prop')||rawVal('ab-name')||'calculator');
+        dl.setAttribute('download', 'flyer-qr-'+(nm||'calculator')+'.png');
+      }
+      if(st) st.textContent=ES_PAGE?'Escanee el código para abrir este escenario.':'Scan the code to open this scenario.';
     });
     updateAgentLink();
   }
@@ -868,6 +1016,7 @@
     form.addEventListener('submit', function(e){ e.preventDefault(); setActiveCalc(key); fn(); });
     fn();
   });
+  setupBaseline();
 
   document.querySelectorAll('[data-share-calc]').forEach(function(btn){
     btn.addEventListener('click', function(){
