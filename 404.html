@@ -7,7 +7,7 @@
 <meta name="description" content="That page is not on George Seeley&#x27;s Tucson mortgage site. Go back home or open the Spanish page.">
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://georgeseeley.com/404.html">
-<script>(function(){var c=document.querySelector('link[rel="canonical"]');if(!c)return;try{var u=new URL(c.href);if(u.origin===location.origin&&u.pathname.endsWith('.html')&&location.pathname+'.html'===u.pathname){location.replace(u.pathname+location.search+location.hash);}}catch(e){}})();</script>
+<script>(function(){var c=document.querySelector('link[rel="canonical"]');if(!c)return;try{var u=new URL(c.href),p=location.pathname;if(u.origin!==location.origin||p===u.pathname)return;if((u.pathname.endsWith('.html')&&p+'.html'===u.pathname)||(/\/index\.html$/.test(p)&&p.slice(0,-10)===u.pathname)){location.replace(u.pathname+location.search+location.hash);}}catch(e){}})();</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Page not found | George Seeley">
 <meta property="og:description" content="That page is not on George Seeley&#x27;s Tucson mortgage site. Go back home or open the Spanish page.">
@@ -221,8 +221,14 @@
 gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'granted'});
 (function(){var K="gs-analytics-consent",ID="G-SHG5EW8C10",c=null;try{c=localStorage.getItem(K)}catch(e){}
 if(c==="denied"){gtag('consent','update',{'analytics_storage':'denied'})}
-if(/^G-[A-Z0-9]+$/.test(ID)){var s=document.createElement('script');s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+ID;document.head.appendChild(s);
-gtag('js',new Date());gtag('config',ID,{'anonymize_ip':true})}})();</script>
+if(/^G-[A-Z0-9]+$/.test(ID)){gtag('js',new Date());gtag('config',ID,{'anonymize_ip':true});
+(function(){var L=false,E=['pointerdown','keydown','scroll','touchstart'],O={once:true,passive:true},T=null;
+function ld(){if(L)return;L=true;if(T)clearTimeout(T);E.forEach(function(e){window.removeEventListener(e,it,O)});var s=document.createElement('script');s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+ID;document.head.appendChild(s)}
+var R=false,I=false;function go(){if(R&&I)ld()}
+function it(){I=true;go()}
+function arm(){R=true;T=setTimeout(ld,3500);go()}
+E.forEach(function(e){window.addEventListener(e,it,O)});
+if(document.readyState==="complete")arm();else window.addEventListener("load",arm,{once:true})})()}})();</script>
 <script>(function(){var h=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){h.className+=' js';setTimeout(function(){window.__motion||h.classList.add('motion-fail')},2500)}})()</script>
 </head>
 <body>
@@ -237,7 +243,7 @@ gtag('js',new Date());gtag('config',ID,{'anonymize_ip':true})}})();</script>
 <span class="eyebrow">404</span>
 <h1>Page not found</h1>
 <p>I couldn&rsquo;t find that page. It may have been moved, or the link may be incorrect.</p>
-<div class="btns"><a class="btn" href="index.html">Back to the home page</a><a class="btn ghost" href="/es/" lang="es" hreflang="es">Espa&ntilde;ol</a><a class="btn ghost-dk" href="https://bookings.cloud.microsoft/bookwithme/user/f88b895638ec4ed3861300f0024ee538@plmnow.com/meetingtype/JWhEvWxzg02gy2_48STqYw2?anonymous&amp;ismsaljsauthenabled&amp;ep=mLinkFromTile" target="_blank" rel="noopener">Book a call</a></div>
+<div class="btns"><a class="btn" href="/">Back to the home page</a><a class="btn ghost" href="/es/" lang="es" hreflang="es">Espa&ntilde;ol</a><a class="btn ghost-dk" href="https://bookings.cloud.microsoft/bookwithme/user/f88b895638ec4ed3861300f0024ee538@plmnow.com/meetingtype/JWhEvWxzg02gy2_48STqYw2?anonymous&amp;ismsaljsauthenabled&amp;ep=mLinkFromTile" target="_blank" rel="noopener">Book a call</a></div>
 </div></section>
 </main>
 <footer class="site"><div class="wrap">
