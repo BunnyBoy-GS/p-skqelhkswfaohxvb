@@ -126,3 +126,51 @@ Key facts:
 
 ## Full reference
 - [llms-full.txt](https://georgeseeley.com/llms-full.txt): Complete reference for AI assistants: licensing, contact details, every loan program, all six calculators in English and Spanish, every Arizona and Texas market page, and common questions with answers.
+
+<!-- TX_ES_WAVE_1221_START -->
+## Texas loan program guides (English)
+- [FHA Loans in Texas](https://georgeseeley.com/fha-loans-texas.html): FHA home loans in Texas with Tucson-based loan officer George Seeley at Priority Lending, licensed in TX. Flexible credit and down payment options, handled remotely.
+- [Bank-Statement Loans in Texas](https://georgeseeley.com/bank-statement-loans-texas.html): Bank-statement and non-QM home loans in Texas for self-employed borrowers and business owners with George Seeley at Priority Lending, licensed in TX.
+- [DSCR Investor Loans in Texas](https://georgeseeley.com/dscr-loans-texas.html): DSCR investor loans in Texas with George Seeley at Priority Lending (NMLS #182933). Qualify Texas rental properties based on property cash flow, handled remotely.
+- [VA Loans in Texas](https://georgeseeley.com/va-loans-texas.html): VA home loans in Texas for eligible veterans, active-duty service members, and surviving spouses with George Seeley at Priority Lending, licensed in TX.
+
+## Texas loan program guides (Spanish / Español)
+- [Préstamos FHA en Texas](https://georgeseeley.com/es/prestamos-fha-texas.html): Préstamos hipotecarios FHA en Texas con George Seeley en Priority Lending, con licencia en TX. Opciones flexibles para comprar o refinanciar vivienda a distancia.
+- [Préstamos con Estados de Cuenta en Texas](https://georgeseeley.com/es/prestamos-estados-de-cuenta-texas.html): Préstamos hipotecarios con estados de cuenta bancarios (non-QM) en Texas para trabajadores independientes y dueños de negocio con George Seeley, NMLS #182933.
+- [Préstamos DSCR en Texas](https://georgeseeley.com/es/prestamos-dscr-texas.html): Préstamos DSCR para inversionistas de bienes raíces en Texas con George Seeley en Priority Lending (NMLS #182933). Califique con el flujo de renta, a distancia.
+- [Préstamos VA en Texas](https://georgeseeley.com/es/prestamos-va-texas.html): Préstamos hipotecarios VA en Texas para veteranos, miembros en servicio activo y cónyuges sobrevivientes elegibles con George Seeley, NMLS #182933.
+
+## Spanish market guides (Arizona & Texas / Español)
+- [Préstamos hipotecarios en Sahuarita, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-sahuarita.html): Al sur de Tucson por la I-19; compras de construcción nueva, contratos con constructor y viviendas establecidas.
+- [Préstamos hipotecarios en Green Valley, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-green-valley.html): Al sur de Sahuarita por la I-19; comunidades de adultos activos y opciones para compradores mayores de 62 años.
+- [Préstamos hipotecarios en Catalina Foothills, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-catalina-foothills.html): Al norte de Tucson al pie de las montañas Santa Catalina; préstamos jumbo, casas personalizadas y convencionales.
+- [Préstamos hipotecarios en Casas Adobes, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-casas-adobes.html): Noroeste de Tucson cerca de N Oracle Rd y nuestra oficina; compra, refinanciamiento y HELOC.
+- [Préstamos hipotecarios en Catalina, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-catalina.html): Al norte de Oro Valley por Oracle Road; orientación sobre propiedades rurales, lotes amplios y casas manufacturadas.
+- [Préstamos hipotecarios en Corona de Tucson, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-corona-de-tucson.html): Al sureste de Tucson cerca de Vail; viviendas nuevas, propiedades con terreno amplio y préstamos VA o FHA.
+- [Préstamos hipotecarios en Phoenix, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-phoenix.html): La ciudad más grande de Arizona; compra, refinanciamiento, condominios, independientes y préstamos DSCR.
+- [Préstamos hipotecarios en Scottsdale, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-scottsdale.html): Noreste del Valle; préstamos jumbo, segundas viviendas, convencionales y opciones para empresarios.
+- [Préstamos hipotecarios en Mesa, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-mesa.html): East Valley; compra de vivienda, refinanciamiento, préstamos FHA, VA y comunidades de adultos activos.
+- [Préstamos hipotecarios en Chandler, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-chandler.html): East Valley; cambio de vivienda, reubicación laboral, préstamos puente, convencionales y jumbo.
+- [Préstamos hipotecarios en Gilbert, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-gilbert.html): East Valley; compradores por primera vez, construcción nueva, cambio de vivienda y préstamos VA.
+- [Préstamos hipotecarios en Tempe, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-tempe.html): Centro del Valle; condominios, townhomes, primera vivienda y préstamos DSCR para inversionistas.
+- [Préstamos hipotecarios en Peoria, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-peoria.html): Noroeste del Valle; construcción nueva, primeros compradores, préstamos VA y convencionales.
+- [Préstamos hipotecarios en Glendale, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-glendale.html): West Valley; primeros compradores, préstamos FHA y VA cerca de Luke AFB, y refinanciamiento.
+- [Préstamos hipotecarios en Surprise, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-surprise.html): Noroeste del Valle; construcción nueva, comunidades de adultos activos y opciones convencionales o VA.
+- [Préstamos hipotecarios en Queen Creek, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-queen-creek.html): Sureste del Valle; construcción nueva, propiedades con terreno amplio y consultas de elegibilidad USDA.
+- [Préstamos hipotecarios en Goodyear, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-goodyear.html): West Valley; construcción nueva en comunidades como Estrella, adultos activos y primeros compradores.
+- [Préstamos hipotecarios en Avondale, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-avondale.html): West Valley; compradores por primera vez, préstamos FHA, VA y opciones de apoyo para el enganche.
+- [Préstamos hipotecarios en Paradise Valley, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-paradise-valley.html): Entre Phoenix y Scottsdale; préstamos jumbo, residencias personalizadas y opciones para empresarios.
+- [Préstamos hipotecarios en Fountain Hills, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-fountain-hills.html): Noreste del Valle; casas con vistas al desierto, segundas viviendas y opciones convencionales o jumbo.
+- [Préstamos hipotecarios en Flagstaff, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-flagstaff.html): Norte de Arizona; vivienda principal, cabañas de montaña, segundas viviendas y construcción nueva.
+- [Préstamos hipotecarios en Prescott, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-prescott.html): Centro-norte de Arizona; viviendas de retiro, segundas viviendas, propiedades con terreno y préstamos VA.
+- [Préstamos hipotecarios en Sedona, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-sedona.html): Zona de rocas rojas; segundas viviendas, préstamos jumbo, independientes e inversionistas DSCR.
+- [Préstamos hipotecarios en Lake Havasu City, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-lake-havasu-city.html): Oeste de Arizona junto al río Colorado; segundas viviendas, retiro e inversión DSCR.
+- [Préstamos hipotecarios en Yuma, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-yuma.html): Suroeste de Arizona; préstamos VA para MCAS Yuma, primeros compradores y viviendas de invierno.
+- [Préstamos hipotecarios en Casa Grande, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-casa-grande.html): Condado de Pinal entre Tucson y Phoenix; construcción nueva, FHA, VA y consultas USDA.
+- [Préstamos hipotecarios en Maricopa, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-maricopa.html): Condado de Pinal; comunidades planificadas, construcción nueva, FHA, VA y convencionales.
+- [Préstamos hipotecarios en Sierra Vista, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-sierra-vista.html): Condado de Cochise; préstamos VA para Fort Huachuca, primeros compradores y viviendas de retiro.
+- [Préstamos hipotecarios en Austin, TX](https://georgeseeley.com/es/prestamos-hipotecarios-austin.html): Austin, Round Rock, Cedar Park, Georgetown, Pflugerville, Leander y Kyle (atención a distancia).
+- [Préstamos hipotecarios en San Antonio, TX](https://georgeseeley.com/es/prestamos-hipotecarios-san-antonio.html): San Antonio, New Braunfels, Schertz, Converse y Boerne; préstamos VA, FHA y convencionales a distancia.
+- [Préstamos hipotecarios en El Paso, TX](https://georgeseeley.com/es/prestamos-hipotecarios-el-paso.html): El Paso, Horizon City y Socorro; préstamos VA para Fort Bliss, FHA y opciones en español a distancia.
+- [Préstamos hipotecarios en Corpus Christi, TX](https://georgeseeley.com/es/prestamos-hipotecarios-corpus-christi.html): Corpus Christi y Portland; préstamos VA para NAS Corpus Christi, seguros costeros y opciones DSCR.
+<!-- TX_ES_WAVE_1221_END -->
