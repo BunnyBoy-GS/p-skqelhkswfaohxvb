@@ -16,7 +16,7 @@ Key facts:
 - [About George](https://georgeseeley.com/about.html): Meet George Seeley, a Tucson loan officer at Priority Lending since 2007 and University of Arizona graduate. NMLS #182933. Call 520-977-9775.
 - [Loan Programs](https://georgeseeley.com/loan-programs.html): Every loan program available through George Seeley at Priority Lending in Tucson: FHA, VA, DSCR, HELOC, jumbo, down payment help, and more.
 - [Mortgage FAQ](https://georgeseeley.com/faq.html): Answers on down payments, credit, pre-approval, FHA vs conventional, VA, HELOC, DSCR, self-employed loans, and more from Tucson's George Seeley.
-- [Mortgage Calculators](https://georgeseeley.com/calculators.html): Free mortgage calculators: payment, DSCR investor cash flow, Conv vs FHA vs VA, affordability, refinance & rent vs buy. From Tucson LO George Seeley.
+- [Mortgage Calculators](https://georgeseeley.com/calculators.html): Free mortgage calculators: payment, DSCR investor cash flow, Conv vs FHA vs VA, affordability, refinance, rent vs buy & HELOC / home equity. From Tucson LO George Seeley.
 - [Client Reviews](https://georgeseeley.com/testimonials.html): Read what clients and real estate agents say about working with Tucson loan officer George Seeley at Priority Lending.
 - [Apply / Get Pre-Approved](https://georgeseeley.com/apply.html): Start your home loan application or pre-approval online with Priority Lending, or call Tucson loan officer George Seeley at 520-977-9775.
 - [Contact](https://georgeseeley.com/contact.html): Contact George Seeley at Priority Lending, 8035 N Oracle Rd, Tucson, AZ 85704. Call 520-977-9775 or book a call.
@@ -108,7 +108,7 @@ Key facts:
 - [Préstamos hipotecarios en Tucson](https://georgeseeley.com/es/): George Seeley, oficial de préstamos en Tucson, Arizona. Compra, refinanciamiento, FHA, VA, DSCR y más con Priority Lending. Llame al 520-977-9775.
 - [Préstamos hipotecarios en Arizona](https://georgeseeley.com/es/arizona-mortgage-loan-officer/): George Seeley, oficial de préstamos con base en Tucson, tiene licencia en Arizona y Texas. Compra, refinanciamiento, FHA, VA y más en todo Arizona.
 - [Préstamos hipotecarios en Texas](https://georgeseeley.com/es/texas-mortgage-loan-officer/): George Seeley, oficial de préstamos en Tucson, Arizona, tiene licencia en Texas y ayuda a compradores y propietarios en Texas a distancia. 520-977-9775.
-- [Calculadoras hipotecarias en español](https://georgeseeley.com/es/calculadoras.html): Calculadoras hipotecarias gratis: pago mensual, DSCR para inversionistas, Conv vs FHA vs VA, cuánto puede pagar, refinanciamiento y rentar vs comprar.
+- [Calculadoras hipotecarias en español](https://georgeseeley.com/es/calculadoras.html): Calculadoras hipotecarias gratis: pago mensual, DSCR para inversionistas, Conv vs FHA vs VA, cuánto puede pagar, refinanciamiento, rentar vs comprar y HELOC / capital de vivienda.
 
 ## Licensing and disclosures
 - [Privacy & Disclosures](https://georgeseeley.com/disclosures.html): licensing, Equal Housing Lender statement and state disclosures.
@@ -125,7 +125,7 @@ Key facts:
 - [Préstamos DSCR en Arizona](https://georgeseeley.com/es/prestamos-dscr-arizona.html): Préstamos DSCR para inversionistas en Arizona y Tucson. Califique con el flujo de renta de la propiedad, no con sus ingresos personales. George Seeley.
 
 ## Full reference
-- [llms-full.txt](https://georgeseeley.com/llms-full.txt): Complete reference for AI assistants: licensing, contact details, every loan program, all six calculators in English and Spanish, every Arizona and Texas market page, and common questions with answers.
+- [llms-full.txt](https://georgeseeley.com/llms-full.txt): Complete reference for AI assistants: licensing, contact details, every loan program, all seven calculators in English and Spanish, every Arizona and Texas market page, and common questions with answers.
 
 <!-- TX_ES_WAVE_1221_START -->
 ## Texas loan program guides (English)
@@ -173,4 +173,22 @@ Key facts:
 - [Préstamos hipotecarios en San Antonio, TX](https://georgeseeley.com/es/prestamos-hipotecarios-san-antonio.html): San Antonio, New Braunfels, Schertz, Converse y Boerne; préstamos VA, FHA y convencionales a distancia.
 - [Préstamos hipotecarios en El Paso, TX](https://georgeseeley.com/es/prestamos-hipotecarios-el-paso.html): El Paso, Horizon City y Socorro; préstamos VA para Fort Bliss, FHA y opciones en español a distancia.
 - [Préstamos hipotecarios en Corpus Christi, TX](https://georgeseeley.com/es/prestamos-hipotecarios-corpus-christi.html): Corpus Christi y Portland; préstamos VA para NAS Corpus Christi, seguros costeros y opciones DSCR.
+- [Préstamos hipotecarios en Tucson, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-tucson.html): Tucson, con oficina local de Priority Lending en N Oracle Rd y atención directa de George Seeley desde 2007.
+- [Préstamos hipotecarios en Oro Valley, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-oro-valley.html): Justo al norte de Tucson, cerca de la oficina en N Oracle Rd; compra, refinanciamiento y coordinación de venta y compra.
+- [Préstamos hipotecarios en Marana, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-marana.html): Al noroeste de Tucson, con orientación sobre contratos de constructores y construcción nueva.
+- [Préstamos hipotecarios en Vail, AZ](https://georgeseeley.com/es/prestamos-hipotecarios-vail.html): Al sureste de Tucson, con atención a pozos, fosas sépticas, tamaño del terreno y tasación.
+- [Préstamos hipotecarios en Greater Houston, TX](https://georgeseeley.com/es/prestamos-hipotecarios-houston.html): Houston, Spring, New Caney, League City y Lake Jackson; MUDs, reglas de homestead y atención a distancia.
+- [Préstamos hipotecarios en Dallas-Fort Worth, TX](https://georgeseeley.com/es/prestamos-hipotecarios-dallas-fort-worth.html): Dallas, Fort Worth, Saginaw, Haltom City, Grand Prairie, Carrollton y Parker; atención a distancia.
+
 <!-- TX_ES_WAVE_1221_END -->
+
+<!-- bru175 -->
+## Buyer guides, closing costs, and partner resources (added Dec 22, 2026)
+- [Reverse Mortgage for Purchase in Tucson (answer-first guide)](https://georgeseeley.com/reverse-mortgage-for-purchase.html): Reverse mortgage for purchase (HECM for purchase) for buyers 62+ in Tucson and Arizona: how it compares with a traditional mortgage, costs that continue, and FAQs.
+- [Hard Money & Fix-and-Flip Loans in Arizona (answer-first guide)](https://georgeseeley.com/hard-money-fix-and-flip-loans.html): Hard money lenders in Tucson and fix-and-flip loans in Arizona: short-term, business-purpose investor financing compared with DSCR and bridge loans.
+- [Bridge Loans in Arizona (answer-first guide)](https://georgeseeley.com/bridge-loans.html): Bridge loans in Arizona and Tucson: buy before you sell, compared with a HELOC and a sale contingency.
+- [Arizona Closing Costs & Down Payment Assistance](https://georgeseeley.com/arizona-closing-costs-down-payment-assistance.html): Educational guide to typical Arizona closing costs and assistance programs such as Pima County / Tucson IDA, Home Plus, Arizona Is Home, and MCCs.
+- [Texas Closing Costs & Down Payment Assistance](https://georgeseeley.com/texas-closing-costs-down-payment-assistance.html): Educational guide to typical Texas closing costs, TSAHC and TDHCA assistance, and Texas homestead and home equity notes. George serves Texas remotely.
+- [For Real Estate Agents](https://georgeseeley.com/realtors.html): Realtor and referral partner page: responsive pre-approvals, weekend responsiveness, and co-branded Interactive Home Calculator flyer QR codes.
+- [George Seeley on LinkedIn](https://linkedin.com/in/george-seeley-5372718)
+- [NMLS Consumer Access: George Seeley #182933](https://www.nmlsconsumeraccess.org/EntityDetails.aspx/INDIVIDUAL/182933)
