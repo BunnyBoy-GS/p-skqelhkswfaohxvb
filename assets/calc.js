@@ -167,6 +167,36 @@
     return {conv:conv, fha:fha, va:va, tax:tax, ins:ins, hoa:hoa, escHoa:escHoa};
   }
 
+  // ---- HELOC / home equity (Dec 22, 2026, 7th calculator) ----
+  // Draw period: interest-only payment on the balance drawn. Paying principal back lowers the
+  // balance, so the required interest-only payment falls and the paid amount is available to draw again.
+  function calcHeloc(o){
+    var value=o.value, mortgage=o.mortgage, cltv=o.cltv, draw=o.draw, rate=o.rate;
+    var drawYears=o.drawYears, repayYears=o.repayYears, paydown=o.paydown||0;
+    if(!(value>0)) return {error:'Enter a home value greater than zero.'};
+    if(mortgage<0||draw<0||paydown<0) return {error:'Balances and amounts cannot be negative.'};
+    if(!(cltv>0)||cltv>100) return {error:'Max combined loan-to-value must be between 1% and 100%.'};
+    if(rate<0) return {error:'The interest rate cannot be negative.'};
+    if(!(drawYears>0)||!(repayYears>0)) return {error:'Draw and repayment periods must be greater than zero.'};
+    var maxTotal=value*cltv/100;
+    var maxLine=Math.max(0, maxTotal-mortgage);
+    if(draw>maxLine+0.005) return {error:'The initial draw is more than the estimated maximum line.', maxLine:maxLine};
+    var applied=Math.min(paydown, draw);
+    var newBal=draw-applied;
+    var mr=rate/1200;
+    var ioBefore=draw*mr;
+    var ioAfter=newBal*mr;
+    var availBefore=maxLine-draw;
+    var availAfter=maxLine-newBal;
+    return {
+      maxLine:maxLine, currentCltv:mortgage/value*100, draw:draw, applied:applied, newBal:newBal,
+      ioBefore:ioBefore, ioAfter:ioAfter, reduction:ioBefore-ioAfter,
+      availBefore:availBefore, availAfter:availAfter,
+      repayBefore:pmt(draw, rate, repayYears), repayAfter:pmt(newBal, rate, repayYears),
+      combinedLtvAfterDraw:(mortgage+draw)/value*100
+    };
+  }
+
   // ---- Sanitization & URL sharing helpers ----
   var PII_KEYS={name:1,email:1,phone:1,tel:1,ssn:1,dob:1,notes:1,address:1,borrower:1};
   var CALC_ALIASES={
@@ -175,9 +205,10 @@
     compare:'cmp', cmp:'cmp', comparison:'cmp',
     afford:'aff', aff:'aff', affordability:'aff',
     refi:'refi', refinance:'refi',
-    rentbuy:'rb', 'rent-buy':'rb', rb:'rb'
+    rentbuy:'rb', 'rent-buy':'rb', rb:'rb',
+    heloc:'heloc', 'home-equity':'heloc', equity:'heloc'
   };
-  var CANON_CALC_PARAM={pay:'payment', dscr:'dscr', cmp:'compare', aff:'afford', refi:'refi', rb:'rentbuy'};
+  var CANON_CALC_PARAM={pay:'payment', dscr:'dscr', cmp:'compare', aff:'afford', refi:'refi', rb:'rentbuy', heloc:'heloc'};
 
   // Comparison loan selection: 'conv' | 'fha' | 'va'. Returns canonical order, defaults to all 3.
   var CMP_LOANS=['conv','fha','va'];
@@ -300,7 +331,7 @@
   var API={
     pmt:pmt, pv:pv, balanceAfter:balanceAfter, round2:round2,
     calcPayment:calcPayment, calcAfford:calcAfford, calcRefi:calcRefi, calcRentBuy:calcRentBuy,
-    calcDSCR:calcDSCR, calcCompare:calcCompare,
+    calcDSCR:calcDSCR, calcCompare:calcCompare, calcHeloc:calcHeloc,
     convPmiAnnualRate:convPmiAnnualRate, fhaAnnualMipRate:fhaAnnualMipRate, vaFundingFeeRate:vaFundingFeeRate,
     parseLoans:parseLoans, loansParam:loansParam, sanitizeText:sanitizeText, slugify:slugify, parseShareParams:parseShareParams, buildShareUrl:buildShareUrl,
     bannerText:bannerText, snapshotInputs:snapshotInputs, sameSnapshot:sameSnapshot, hasPrefillParams:hasPrefillParams
@@ -360,7 +391,19 @@
     'Loan Comparison (Conv vs FHA vs VA)':'Comparación de préstamos (Conv vs FHA vs VA)',
     'Affordability':'¿Cuánto puedo pagar?',
     'Refinance Break-Even':'Punto de equilibrio de refinanciamiento',
-    'Rent vs Buy':'Rentar vs comprar'
+    'Rent vs Buy':'Rentar vs comprar',
+    'Enter a home value greater than zero.':'Ingrese un valor de la vivienda mayor que cero.',
+    'Balances and amounts cannot be negative.':'Los saldos y montos no pueden ser negativos.',
+    'Max combined loan-to-value must be between 1% and 100%.':'El pr\u00e9stamo a valor combinado m\u00e1ximo debe estar entre 1% y 100%.',
+    'The interest rate cannot be negative.':'La tasa de inter\u00e9s no puede ser negativa.',
+    'Draw and repayment periods must be greater than zero.':'Los per\u00edodos de disposici\u00f3n y de pago deben ser mayores que cero.',
+    'a home value':'un valor de la vivienda',
+    'your current mortgage balance (0 if paid off)':'el saldo actual de su hipoteca (0 si ya est\u00e1 pagada)',
+    'a maximum combined loan-to-value':'un pr\u00e9stamo a valor combinado m\u00e1ximo',
+    'an initial draw amount':'un monto de disposici\u00f3n inicial',
+    'a draw period':'un per\u00edodo de disposici\u00f3n',
+    'a repayment period':'un per\u00edodo de pago',
+    'HELOC / Home Equity':'HELOC / Capital de vivienda'
   };
   var ES_TIER = {strong:'Fuerte (1.25+)', standard:'Estándar (1.00\u20131.24)', low:'Por debajo de 1.0x'};
   function tr2(en,es){ return ES_PAGE?es:en; }
@@ -379,12 +422,12 @@
   var baseline=null; // pre-qual baseline snapshot (only when URL pre-filled calculator values)
   var baselineWanted=false;
   var activeCalc='pay';
-  var summaries={pay:'', dscr:'', cmp:'', aff:'', refi:'', rb:''};
+  var summaries={pay:'', dscr:'', cmp:'', aff:'', refi:'', rb:'', heloc:''};
   var CALC_LABELS={
     pay:'Monthly Payment', dscr:'DSCR / Investor Cash Flow', cmp:'Loan Comparison (Conv vs FHA vs VA)',
-    aff:'Affordability', refi:'Refinance Break-Even', rb:'Rent vs Buy'
+    aff:'Affordability', refi:'Refinance Break-Even', rb:'Rent vs Buy', heloc:'HELOC / Home Equity'
   };
-  var CALC_SECTION_ID={pay:'payment', dscr:'dscr', cmp:'compare', aff:'afford', refi:'refi', rb:'rent-buy'};
+  var CALC_SECTION_ID={pay:'payment', dscr:'dscr', cmp:'compare', aff:'afford', refi:'refi', rb:'rent-buy', heloc:'heloc'};
 
   function setRes(id,vals,status,isErr){
     var el=$(id); if(!el) return;
@@ -597,6 +640,71 @@
     syncLeadSummary();
   }
 
+  function runHeloc(){
+    if(!$('heloc-value')) return;
+    var box=$('heloc-paydown-box');
+    function clearBox(){ if(box){ box.hidden=true; } }
+    var m=missing([['heloc-value','a home value'],['heloc-mortgage','your current mortgage balance (0 if paid off)'],['heloc-cltv','a maximum combined loan-to-value'],['heloc-draw','an initial draw amount'],['heloc-rate','an interest rate'],['heloc-drawyears','a draw period'],['heloc-repayyears','a repayment period']]);
+    if(m){ clearBox(); summaries.heloc=''; syncLeadSummary(); return setRes('res-heloc',null,m); }
+    var r=calcHeloc({value:val('heloc-value'),mortgage:val('heloc-mortgage'),cltv:val('heloc-cltv'),draw:val('heloc-draw'),rate:val('heloc-rate'),
+      drawYears:val('heloc-drawyears'),repayYears:val('heloc-repayyears'),paydown:opt('heloc-paydown')});
+    if(r.error){
+      clearBox(); summaries.heloc=''; syncLeadSummary();
+      var err=r.error;
+      if(err.indexOf('The initial draw is more')===0){
+        var ml=r.maxLine||0;
+        err=ES_PAGE
+          ? ('La disposici\u00f3n inicial es mayor que la l\u00ednea m\u00e1xima estimada ('+usd.format(ml)+'). Reduzca la disposici\u00f3n, o revise el valor de la vivienda, el saldo de la hipoteca o el pr\u00e9stamo a valor combinado.')
+          : ('The initial draw is more than the estimated maximum line ('+usd.format(ml)+'). Lower the draw, or review the home value, mortgage balance, or combined loan-to-value.');
+      } else err=tr(err);
+      return setRes('res-heloc',null,err,true);
+    }
+    var drawYrs=val('heloc-drawyears'), repayYrs=val('heloc-repayyears');
+    setRes('res-heloc',[
+      usd.format(r.maxLine),
+      usd2.format(r.ioBefore),
+      usd2.format(r.ioAfter),
+      '-'+usd2.format(r.reduction)+(ES_PAGE?'/mes':'/mo'),
+      usd.format(r.availAfter)+' (+'+usd.format(r.applied)+')',
+      usd2.format(r.repayAfter)
+    ], '');
+    var h=$('res-heloc')?$('res-heloc').querySelector('.hint'):null;
+    var status;
+    if(r.maxLine<=0){
+      status=ES_PAGE?'Con estos n\u00fameros, el saldo de la hipoteca ya alcanza o supera el pr\u00e9stamo a valor combinado m\u00e1ximo, por lo que no se estima una l\u00ednea disponible.'
+                    :'At these numbers, the mortgage balance already meets or exceeds the maximum combined loan-to-value, so no available line is estimated.';
+    } else if(r.applied>0){
+      status=ES_PAGE
+        ? ('Si paga '+usd.format(r.applied)+' del saldo durante el per\u00edodo de disposici\u00f3n, su pago estimado de solo intereses baja de '+usd2.format(r.ioBefore)+' a '+usd2.format(r.ioAfter)+' al mes, y esos '+usd.format(r.applied)+' vuelven a estar disponibles para usar.')
+        : ('If you pay down '+usd.format(r.applied)+' of the balance during the draw period, your estimated interest-only payment drops from '+usd2.format(r.ioBefore)+' to '+usd2.format(r.ioAfter)+' a month, and that '+usd.format(r.applied)+' becomes available to draw again.');
+    } else {
+      status=ES_PAGE?'Mueva el control o ingrese un monto en "Si usted paga" para ver c\u00f3mo baja su pago al reducir el saldo.'
+                    :'Move the slider or enter an amount under "If you pay down" to see how your payment drops when you reduce the balance.';
+    }
+    if(h) h.textContent=status;
+    if(box){
+      box.hidden=false;
+      var set=function(id,t){ var e=$(id); if(e) e.textContent=t; };
+      set('heloc-pb-before', usd2.format(r.ioBefore));
+      set('heloc-pb-after', usd2.format(r.ioAfter));
+      set('heloc-pb-paid', usd.format(r.applied));
+      set('heloc-pb-drop', r.reduction>0 ? ('\u2193 '+usd2.format(r.reduction)+(ES_PAGE?'/mes menos':' less per month')) : (ES_PAGE?'Sin cambio todav\u00eda':'No change yet'));
+      set('heloc-pb-restored', usd.format(r.applied));
+      var bb=$('heloc-bar-before'), ba=$('heloc-bar-after');
+      var wBefore=r.ioBefore>0?100:0, wAfter=r.ioBefore>0?Math.max(0,Math.min(100,r.ioAfter/r.ioBefore*100)):0;
+      if(bb) bb.style.width=wBefore+'%';
+      if(ba) ba.style.width=wAfter+'%';
+    }
+    var sl=$('heloc-paydown-slider');
+    if(sl){ sl.max=String(Math.max(0, Math.round(r.draw))); sl.value=String(Math.round(r.applied)); }
+    summaries.heloc='HELOC / Home Equity | Home value: '+usd.format(val('heloc-value'))+' | Mortgage balance: '+usd.format(val('heloc-mortgage'))+
+      ' | Max CLTV: '+val('heloc-cltv')+'% | Est. max line: '+usd.format(r.maxLine)+' | Initial draw: '+usd.format(r.draw)+
+      ' | Example rate: '+val('heloc-rate')+'% | Draw '+drawYrs+' yr / Repay '+repayYrs+' yr'+
+      ' | Interest-only payment: '+usd2.format(r.ioBefore)+'/mo | Paydown: '+usd.format(r.applied)+' -> new payment: '+usd2.format(r.ioAfter)+'/mo'+
+      ' | Repayment-period P&I (after paydown): '+usd2.format(r.repayAfter)+'/mo';
+    syncLeadSummary();
+  }
+
   // ---- Share link serialization per calculator ----
   function getCalcValues(key){
     if(key==='pay') return {price:rawVal('pay-price'),down:rawVal('pay-down'),rate:rawVal('pay-rate'),term:rawVal('pay-term'),tax:rawVal('pay-tax'),ins:rawVal('pay-ins'),hoa:rawVal('pay-hoa'),mi:rawVal('pay-mi')};
@@ -605,6 +713,7 @@
     if(key==='aff') return {income:rawVal('aff-income'),debts:rawVal('aff-debts'),dti:rawVal('aff-dti'),rate:rawVal('aff-rate'),term:rawVal('aff-term'),down:rawVal('aff-down'),taxins:rawVal('aff-taxins'),hoa:rawVal('aff-hoa'),mi:rawVal('aff-mi')};
     if(key==='refi') return {balance:rawVal('refi-balance'),curpi:rawVal('refi-curpi'),rem:rawVal('refi-rem'),rate:rawVal('refi-rate'),term:rawVal('refi-term'),closing:rawVal('refi-closing'),roll:$('refi-roll')&&$('refi-roll').checked?'1':'0'};
     if(key==='rb') return {rent:rawVal('rb-rent'),rentg:rawVal('rb-rentg'),price:rawVal('rb-price'),down:rawVal('rb-down'),rate:rawVal('rb-rate'),term:rawVal('rb-term'),years:rawVal('rb-years'),closing:rawVal('rb-closing'),tax:rawVal('rb-tax'),ins:rawVal('rb-ins'),hoa:rawVal('rb-hoa'),maint:rawVal('rb-maint'),appr:rawVal('rb-appr'),sell:rawVal('rb-sell')};
+    if(key==='heloc') return {value:rawVal('heloc-value'),mortgage:rawVal('heloc-mortgage'),cltv:rawVal('heloc-cltv'),draw:rawVal('heloc-draw'),rate:rawVal('heloc-rate'),drawyears:rawVal('heloc-drawyears'),repayyears:rawVal('heloc-repayyears'),paydown:rawVal('heloc-paydown')};
     return {};
   }
 
@@ -759,6 +868,17 @@
       if(f.sell) setVal('rb-sell', f.sell);
     }
 
+    if(c==='heloc'){
+      if(f.value) setVal('heloc-value', f.value);
+      if(f.mortgage) setVal('heloc-mortgage', f.mortgage);
+      if(f.cltv) setVal('heloc-cltv', f.cltv);
+      if(f.draw) setVal('heloc-draw', f.draw);
+      if(f.rate) setVal('heloc-rate', f.rate);
+      if(f.drawyears) setVal('heloc-drawyears', f.drawyears);
+      if(f.repayyears) setVal('heloc-repayyears', f.repayyears);
+      if(f.paydown) setVal('heloc-paydown', f.paydown);
+    }
+
     if($('cmp-show-conv')){
       var loans=parseLoans((c==='cmp'||!c)?f.loans:'');
       CMP_LOANS.forEach(function(k){ $('cmp-show-'+k).checked=loans.indexOf(k)>=0; });
@@ -805,7 +925,7 @@
     return b;
   }
   function recalcAll(){
-    [['pay',runPayment],['dscr',runDSCR],['cmp',runCompare],['aff',runAfford],['refi',runRefi],['rb',runRentBuy]].forEach(function(w){
+    [['pay',runPayment],['dscr',runDSCR],['cmp',runCompare],['aff',runAfford],['refi',runRefi],['rb',runRentBuy],['heloc',runHeloc]].forEach(function(w){
       if(document.querySelector('[data-calc="'+w[0]+'"]')) w[1]();
     });
     syncLeadSummary();
@@ -828,6 +948,18 @@
     });
     updateResetButton();
   }
+
+
+  // ---- HELOC paydown slider (two-way with the typed amount) ----
+  (function(){
+    var sl=$('heloc-paydown-slider'), inp=$('heloc-paydown');
+    if(!sl||!inp) return;
+    sl.addEventListener('input', function(){
+      inp.value=String(sl.value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      setActiveCalc('heloc');
+      runHeloc();
+    });
+  })();
 
   // ---- Flyer QR code (client-side only, assets/qr.js = qrcode-generator, MIT) ----
   function qrMatrix(text){
@@ -861,7 +993,8 @@
       var name=sanitizeText(rawVal('ab-name'), 60);
       var calcKey=rawVal('ab-calc')||'pay';
       var vals={};
-      if(rawVal('ab-price')) vals.price=rawVal('ab-price');
+      if(rawVal('ab-price')&&calcKey==='heloc') vals.value=rawVal('ab-price');
+      else if(rawVal('ab-price')) vals.price=rawVal('ab-price');
       if(rawVal('ab-tax')) vals.tax=rawVal('ab-tax');
       if(rawVal('ab-hoa')) vals.hoa=rawVal('ab-hoa');
       if(rawVal('ab-rent')&&calcKey==='dscr') vals.rent=rawVal('ab-rent');
@@ -1001,12 +1134,12 @@
     });
   }
 
-  // ---- Wire all 6 calculators + share/send buttons ----
+  // ---- Wire all calculators + share/send buttons ----
   applyUrlParams();
 
   var wiring=[
     ['pay',runPayment], ['dscr',runDSCR], ['cmp',runCompare],
-    ['aff',runAfford], ['refi',runRefi], ['rb',runRentBuy]
+    ['aff',runAfford], ['refi',runRefi], ['rb',runRentBuy], ['heloc',runHeloc]
   ];
   wiring.forEach(function(w){
     var key=w[0], fn=w[1];

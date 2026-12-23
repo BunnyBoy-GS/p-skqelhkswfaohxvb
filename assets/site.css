@@ -425,3 +425,34 @@ footer.site .ga-opt-btn:focus-visible{outline:2px solid #7ec723;outline-offset:2
 .agent-builder .ab-qr-preview canvas{width:220px;height:220px;max-width:100%;background:#fff;border:1px solid #e4e9ee;image-rendering:pixelated}
 .agent-builder .ab-qr-url{font-size:.8rem;color:#5b6b7a;word-break:break-all;margin:0 0 10px}
 @media(max-width:719px){.agent-banner .baseline-reset,.agent-builder .ab-qr-row .calc-btn,.agent-builder .ab-qr-preview .calc-btn{width:100%}}
+
+/* BRU-175 (Dec 22, 2026): HELOC / home equity calculator, paydown-lowers-payment highlight */
+.calc .heloc-slider{display:flex;flex-direction:column;gap:4px}
+.calc .heloc-slider label{font-size:.82rem;font-weight:500;color:#303030}
+.calc .heloc-slider label small{display:block;font-weight:300;color:#555;line-height:1.35}
+.calc input[type=range]{width:100%;margin:6px 0 2px;accent-color:#2477b5;height:28px;cursor:pointer}
+.calc input[type=range]:focus{outline:3px solid #3d96d9;outline-offset:2px}
+.calc .heloc-note{font-size:.8rem;line-height:1.5;color:#444}
+.res-row.heloc-hl{background:#eaf4ec;border-left:4px solid #2c7a1f;padding-left:10px;margin:4px 0;border-radius:3px}
+.res-row.heloc-hl b{color:#1f5a16}
+.heloc-paydown-box{margin:16px 0 0;padding:14px 16px;background:#fff;border:1px solid #cfe3d2;border-left:4px solid #2c7a1f;border-radius:4px}
+.heloc-paydown-box .hpb-title{margin:0 0 10px;font-family:'Montserrat',sans-serif;font-weight:600;color:#15385c;font-size:.98rem}
+.hpb-row{display:grid;grid-template-columns:minmax(110px,1.1fr) 1.4fr auto;gap:10px;align-items:center;font-size:.84rem;margin:0 0 8px}
+.hpb-bar{display:block;background:#e4e9ee;border-radius:3px;height:14px;overflow:hidden}
+.hpb-bar i{display:block;height:100%;width:0;background:#3d96d9;transition:width .25s}
+.hpb-row.after .hpb-bar i{background:#2c7a1f}
+.hpb-row b{font-family:'Montserrat',sans-serif;color:#15385c;text-align:right;min-width:74px}
+.hpb-row.after b{color:#1f5a16}
+.heloc-paydown-box .hpb-foot{margin:6px 0 0;font-size:.86rem;color:#303030}
+@media (max-width:520px){.hpb-row{grid-template-columns:1fr auto}.hpb-bar{grid-column:1/-1;order:3}}
+
+/* BRU-175: answer-first summary + comparison tables on guide pages */
+.answer-box{background:#f4f8fc;border:1px solid #d6e4f0;border-left:5px solid #3d96d9;border-radius:4px;padding:16px 20px;margin:0 0 26px}
+.answer-box p{margin:0}
+.answer-box .ab-label{display:block;font-family:'Montserrat',sans-serif;font-weight:600;color:#15385c;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px}
+.cmp-table-wrap{overflow-x:auto;margin:0 0 22px}
+table.cmp-table{width:100%;border-collapse:collapse;font-size:.9rem;background:#fff}
+table.cmp-table th,table.cmp-table td{border:1px solid #e4e9ee;padding:9px 12px;text-align:left;vertical-align:top}
+table.cmp-table thead th{background:#15385c;color:#fff;font-weight:600}
+table.cmp-table tbody th{background:#f4f6f8;font-weight:600;color:#15385c}
+.guide-links{margin:8px 0 0}
