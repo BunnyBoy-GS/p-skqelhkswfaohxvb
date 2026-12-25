@@ -192,3 +192,10 @@ Key facts:
 - [For Real Estate Agents](https://georgeseeley.com/realtors.html): Realtor and referral partner page: responsive pre-approvals, weekend responsiveness, and co-branded Interactive Home Calculator flyer QR codes.
 - [George Seeley on LinkedIn](https://linkedin.com/in/george-seeley-5372718)
 - [NMLS Consumer Access: George Seeley #182933](https://www.nmlsconsumeraccess.org/EntityDetails.aspx/INDIVIDUAL/182933)
+
+<!-- bru203-ai-api -->
+## AI Front-Door, Structured Program Data & TRID-Safe Intake (added Dec 25, 2026)
+- [Structured Loan Program Catalog (JSON)](https://georgeseeley.com/data/programs.json): Reg-Z-safe machine-readable catalog of George Seeley's Arizona and Texas loan programs and 2027 baseline limits (Conforming 1-unit $855,400; Pima County / AZ FHA 1-unit $556,010). No live interest rates or APRs.
+- [TRID-Safe Pre-Application Questionnaire](https://georgeseeley.com/intake.html): Quick borrower intake form for Purchase, Refinance, HELOC, and DSCR scenarios. Omits SSN, date of birth, and street addresses (City/State/ZIP only) so it never triggers a formal application or credit inquiry.
+- [Anonymous Scenario Fit API (POST)](https://api.georgeseeley.com/v1/scenario-check): Read-only, PII-free JSON endpoint that returns preliminary loan program fits and a Reg-Z-safe calculator URL.
+- [Public Mortgage MCP Endpoint (POST)](https://api.georgeseeley.com/mcp): Streamable HTTP JSON-RPC 2.0 MCP server exposing `list_loan_programs` and `check_loan_scenario` for AI assistants.

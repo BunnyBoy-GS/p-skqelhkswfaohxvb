@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick Loan Scenario &amp; Pre-Application Intake | George Seeley, Priority Lending</title>
+<meta name="description" content="Share your Arizona or Texas home loan scenario with George Seeley (NMLS #182933) at Priority Lending. No SSN, date of birth, street address, or credit pull required.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://georgeseeley.com/intake.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quick Loan Scenario &amp; Pre-Application Intake | George Seeley">
+<meta property="og:description" content="TRID-safe pre-application questionnaire for Arizona and Texas home loans. No SSN, DOB, street address, or credit pull required.">
+<meta property="og:site_name" content="George Seeley | Priority Lending, LLC">
+<meta property="og:url" content="https://georgeseeley.com/intake.html">
+<meta property="og:image" content="https://georgeseeley.com/assets/img/og-george-seeley.png">
+<link rel="icon" href="assets/img/BlueWhiteFavicon.png">
+<link rel="preload" href="assets/fonts/font-5a0c41a5.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/font-73509053.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/font-b9440ef7.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .intake-wrap { max-width: 860px; margin: 0 auto; }
+  .trid-banner {
+    background: #f0f5fb;
+    border-left: 4px solid #1B2D5A;
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin: 0 0 24px;
+    color: #1B2D5A;
+    font-size: 0.96rem;
+    line-height: 1.5;
+  }
+  .trid-banner strong { display: block; margin-bottom: 4px; font-size: 1rem; }
+  .intake-form fieldset {
+    border: 1px solid #d7e0ec;
+    border-radius: 8px;
+    padding: 20px 22px;
+    margin: 0 0 22px;
+    background: #fff;
+  }
+  .intake-form legend {
+    font-weight: 700;
+    color: #1B2D5A;
+    font-size: 1.08rem;
+    padding: 0 8px;
+  }
+  .fgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+    margin-top: 8px;
+  }
+  .fgrid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fgrid .full { grid-column: 1 / -1; }
+  @media (max-width: 680px) {
+    .fgrid, .fgrid.cols-3 { grid-template-columns: 1fr; }
+  }
+  .field label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #1B2D5A;
+    margin-bottom: 5px;
+  }
+  .field .req { color: #b42318; }
+  .field .hint { display: block; font-size: 0.8rem; color: #526071; margin-top: 4px; }
+  .field input[type="text"],
+  .field input[type="email"],
+  .field input[type="tel"],
+  .field input[type="number"],
+  .field input[type="date"],
+  .field select,
+  .field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #b8c6d8;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 0.95rem;
+    color: #182230;
+    background: #fff;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: 2px solid #1B2D5A;
+    outline-offset: 1px;
+    border-color: #1B2D5A;
+  }
+  .check-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin-top: 4px;
+  }
+  .check-group label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 400;
+    color: #182230;
+    margin: 0;
+    cursor: pointer;
+  }
+  .branch-box {
+    background: #f9fbfe;
+    border-color: #b7c8e0;
+  }
+  .consent-box {
+    background: #f7f9fc;
+    border: 1px solid #c7d4e6;
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 0 0 18px;
+  }
+  .consent-box label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    cursor: pointer;
+  }
+  .consent-box input[type="checkbox"] {
+    margin-top: 3px;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+  .hp-field {
+    position: absolute !important;
+    left: -9999px !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+  }
+  .form-error {
+    background: #fef3f2;
+    border: 1px solid #fecdca;
+    color: #b42318;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 0 0 16px;
+    font-size: 0.93rem;
+  }
+  .confirm-card {
+    background: #fff;
+    border: 2px solid #1B2D5A;
+    border-radius: 10px;
+    padding: 26px 24px;
+    margin: 12px 0 28px;
+  }
+  .confirm-card h2 { color: #1B2D5A; margin-top: 0; }
+  .fit-list { list-style: none; padding: 0; margin: 14px 0 18px; }
+  .fit-list li {
+    padding: 10px 12px;
+    border: 1px solid #dce5f0;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    background: #f9fbfe;
+  }
+  .fit-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-right: 8px;
+    background: #1B2D5A;
+    color: #fff;
+  }
+  .fit-badge.possible, .fit-badge.worth_reviewing { background: #3b6399; }
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="/"><img src="assets/img/pl-logo-white.png" alt="Priority Lending, LLC logo" width="92" height="48"><span>George Seeley<small>Loan Officer at Priority Lending</small></span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="nav" onclick="var n=document.getElementById('nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">Menu</button>
+<nav class="main" id="nav" aria-label="Main"><ul><li><a href="loan-programs.html">Loan Programs</a></li><li><a href="areas.html">Areas</a></li><li><a href="calculators.html">Calculators</a></li><li><a href="about.html">About George</a></li><li><a href="testimonials.html">Testimonials</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact</a></li><li><a href="/es/">Español</a></li><li><a class="cta" href="https://prioritylendinghomeloans.mymortgage-online.com/loan-app/?siteId=2797885638&amp;lar=george&amp;workFlowId=126188" target="_blank" rel="noopener">Get Pre-Approved</a></li></ul></nav>
+</div></header>
+<main>
+<div class="crumbs"><div class="wrap"><nav aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <span aria-current="page">Pre-Application Questionnaire</span></nav></div></div>
+<section class="page-hero"><div class="wrap">
+  <h1>Quick Loan Scenario &amp; Pre-Application Intake</h1>
+  <p>Tell George about your Arizona or Texas purchase, refinance, HELOC, or DSCR scenario so he can review your options before you talk.</p>
+</div></section>
+
+<section class="block"><div class="wrap"><div class="intake-wrap">
+
+  <div class="trid-banner" role="note">
+    <strong>No SSN, date of birth, street address, or credit pull required</strong>
+    This questionnaire does not trigger a formal mortgage application, a TRID Loan Estimate clock, or a credit inquiry. Keep both your target property and current residence to <strong>City, State, and ZIP only</strong>. Please do not enter SSNs, dates of birth, street addresses, or bank account numbers anywhere on this page.
+  </div>
+
+  <div id="intake-confirm" class="confirm-card" hidden aria-live="polite">
+    <h2>Scenario Received — Thank You!</h2>
+    <p id="confirm-intro"></p>
+    <div id="confirm-fits-wrap">
+      <h3>Preliminary Program Fits (Illustrative Only)</h3>
+      <ul id="confirm-fits" class="fit-list"></ul>
+    </div>
+    <p class="note" style="font-size:0.86rem">Illustrative guideline fit only — not a rate quote, APR, loan commitment, or pre-approval. All loans are subject to application, credit approval, underwriting, and property approval.</p>
+    <div class="btns" style="margin-top:16px">
+      <a id="confirm-calc-link" class="btn" href="calculators.html">Open Pre-Filled Calculator</a>
+      <a class="btn navy" href="tel:5209779775">Call George: 520-977-9775</a>
+      <a class="btn ghost" href="https://bookings.cloud.microsoft/bookwithme/user/f88b895638ec4ed3861300f0024ee538@plmnow.com/meetingtype/JWhEvWxzg02gy2_48STqYw2?anonymous&amp;ismsaljsauthenabled&amp;ep=mLinkFromTile" target="_blank" rel="noopener">Book a Call</a>
+    </div>
+  </div>
+
+  <form id="intake-form" class="intake-form" novalidate>
+    <!-- Honeypot field -->
+    <div class="hp-field" aria-hidden="true">
+      <label for="website">Website</label>
+      <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+
+    <div id="intake-error" class="form-error" hidden role="alert"></div>
+
+    <!-- SECTION 1: Loan Purpose, Product & Property -->
+    <fieldset>
+      <legend>1. Loan Purpose, Property &amp; Target Location</legend>
+      <div class="fgrid">
+        <div class="field">
+          <label for="purpose">Loan Purpose <span class="req">*</span></label>
+          <select id="purpose" name="purpose" required>
+            <option value="purchase">Purchase</option>
+            <option value="rate_term_refi">Rate / Term Refinance</option>
+            <option value="cash_out_refi">Cash-Out Refinance</option>
+            <option value="heloc">HELOC / Home Equity</option>
+            <option value="dscr">DSCR / Investment Property</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="occupancy">Occupancy <span class="req">*</span></label>
+          <select id="occupancy" name="occupancy" required>
+            <option value="primary">Primary Residence</option>
+            <option value="second_home">Second Home</option>
+            <option value="investment">Investment Property</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="propertyType">Property Type &amp; Units</label>
+          <select id="propertyType" name="propertyType">
+            <option value="single_family">Single-Family (SFR)</option>
+            <option value="condo">Condo</option>
+            <option value="townhome_pud">Townhome / PUD</option>
+            <option value="2_4_units">2–4 Units</option>
+            <option value="manufactured">Manufactured Home</option>
+            <option value="new_construction">New Construction</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="timeline">Target Timeline</label>
+          <select id="timeline" name="timeline">
+            <option value="30_60_days">Ready in 30–60 days</option>
+            <option value="under_contract">Under contract now</option>
+            <option value="3_6_months">3–6 months</option>
+            <option value="exploring">Just exploring</option>
+          </select>
+        </div>
+        <div class="field" id="close-date-wrap" hidden>
+          <label for="targetCloseDate">Target Close Date (if under contract)</label>
+          <input type="date" id="targetCloseDate" name="targetCloseDate">
+        </div>
+      </div>
+
+      <div class="fgrid cols-3" style="margin-top:14px">
+        <div class="field">
+          <label for="targetCity">Target Property City <span class="req">*</span></label>
+          <input type="text" id="targetCity" name="targetCity" placeholder="e.g. Tucson" required>
+        </div>
+        <div class="field">
+          <label for="targetState">State <span class="req">*</span></label>
+          <select id="targetState" name="targetState" required>
+            <option value="AZ">Arizona (AZ)</option>
+            <option value="TX">Texas (TX)</option>
+            <option value="OTHER">Other State</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="targetZip">Target ZIP <span class="req">*</span></label>
+          <input type="text" id="targetZip" name="targetZip" placeholder="e.g. 85704" maxlength="10" required>
+          <span class="hint">City, State, ZIP only — no street address.</span>
+        </div>
+      </div>
+
+      <div class="fgrid" style="margin-top:14px">
+        <div class="field">
+          <label for="estimatedValue">Estimated Purchase Price or Property Value ($)</label>
+          <input type="number" id="estimatedValue" name="estimatedValue" min="0" step="1000" placeholder="e.g. 475000">
+        </div>
+        <div class="field">
+          <label for="desiredLoanAmount">Desired Loan Amount ($)</label>
+          <input type="number" id="desiredLoanAmount" name="desiredLoanAmount" min="0" step="1000" placeholder="e.g. 400000">
+        </div>
+        <div class="field">
+          <label for="hasHoa">HOA?</label>
+          <select id="hasHoa" name="hasHoa">
+            <option value="unsure">Unsure</option>
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </div>
+        <div class="field" id="hoa-amount-wrap" hidden>
+          <label for="monthlyHoa">Estimated Monthly HOA Dues ($)</label>
+          <input type="number" id="monthlyHoa" name="monthlyHoa" min="0" step="10" placeholder="e.g. 125">
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- CONDITIONAL BRANCH A: Purchase Only -->
+    <fieldset id="branch-purchase" class="branch-box">
+      <legend>Purchase Details</legend>
+      <div class="fgrid">
+        <div class="field">
+          <label for="underContract">Under Contract Yet?</label>
+          <select id="underContract" name="underContract">
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="firstTimeBuyer">First-Time Homebuyer? (Owned a home in last 3 yrs?)</label>
+          <select id="firstTimeBuyer" name="firstTimeBuyer">
+            <option value="unsure">Unsure</option>
+            <option value="yes">Yes — first-time buyer</option>
+            <option value="no">No — owned in last 3 years</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="downPaymentPct">Planned Down Payment (%)</label>
+          <input type="number" id="downPaymentPct" name="downPaymentPct" min="0" max="99" step="0.5" placeholder="e.g. 10">
+        </div>
+        <div class="field">
+          <label for="downPaymentAmount">Or Planned Down Payment ($)</label>
+          <input type="number" id="downPaymentAmount" name="downPaymentAmount" min="0" step="1000" placeholder="e.g. 47500">
+        </div>
+        <div class="field full">
+          <label for="downPaymentSource">Source of Down Payment Funds</label>
+          <select id="downPaymentSource" name="downPaymentSource">
+            <option value="">Select if known...</option>
+            <option value="checking_savings">Checking / Savings</option>
+            <option value="sale_of_home">Sale of current home</option>
+            <option value="gift">Gift funds</option>
+            <option value="retirement_401k">Retirement / 401(k)</option>
+            <option value="business_funds">Business funds</option>
+            <option value="combination">Combination of sources</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- CONDITIONAL BRANCH B: Refinance / HELOC Only -->
+    <fieldset id="branch-refi" class="branch-box" hidden>
+      <legend>Refinance / HELOC Details</legend>
+      <div class="fgrid">
+        <div class="field">
+          <label for="currentFirstBalance">Estimated Current 1st Mortgage Balance ($)</label>
+          <input type="number" id="currentFirstBalance" name="currentFirstBalance" min="0" step="1000" placeholder="e.g. 310000">
+        </div>
+        <div class="field">
+          <label for="currentSecondBalance">Any 2nd Lien / HELOC Balance ($)</label>
+          <input type="number" id="currentSecondBalance" name="currentSecondBalance" min="0" step="1000" placeholder="e.g. 0">
+        </div>
+        <div class="field">
+          <label for="currentRate">Current Interest Rate (%)</label>
+          <input type="number" id="currentRate" name="currentRate" min="0" max="20" step="0.125" placeholder="e.g. 6.75">
+        </div>
+        <div class="field">
+          <label for="currentMonthlyPayment">Approx. Current Monthly Payment ($)</label>
+          <input type="number" id="currentMonthlyPayment" name="currentMonthlyPayment" min="0" step="50" placeholder="e.g. 2450">
+        </div>
+        <div class="field">
+          <label for="refiGoal">Primary Goal</label>
+          <select id="refiGoal" name="refiGoal">
+            <option value="lower_rate_payment">Lower rate / monthly payment</option>
+            <option value="shorten_term">Shorten loan term</option>
+            <option value="remove_pmi">Remove PMI</option>
+            <option value="cash_out">Cash-out / equity access</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="yearPurchased">Approximate Year Purchased</label>
+          <input type="number" id="yearPurchased" name="yearPurchased" min="1950" max="2027" placeholder="e.g. 2021">
+        </div>
+        <div class="field">
+          <label for="cashOutAmount">Approx. Cash-Out / HELOC Draw Needed ($)</label>
+          <input type="number" id="cashOutAmount" name="cashOutAmount" min="0" step="1000" placeholder="e.g. 50000">
+        </div>
+        <div class="field">
+          <label for="cashOutPurpose">Cash-Out / Equity Purpose</label>
+          <input type="text" id="cashOutPurpose" name="cashOutPurpose" placeholder="e.g. Home improvement, debt consolidation">
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- CONDITIONAL BRANCH C: DSCR / Investment Only -->
+    <fieldset id="branch-dscr" class="branch-box" hidden>
+      <legend>DSCR / Investment Property Details</legend>
+      <div class="fgrid">
+        <div class="field">
+          <label for="dscrMonthlyRent">Current or Expected Monthly Rent ($)</label>
+          <input type="number" id="dscrMonthlyRent" name="dscrMonthlyRent" min="0" step="50" placeholder="e.g. 2800">
+        </div>
+        <div class="field">
+          <label for="leaseStatus">Lease Status</label>
+          <select id="leaseStatus" name="leaseStatus">
+            <option value="leased">Currently leased</option>
+            <option value="vacant">Vacant / projected rent</option>
+            <option value="str">Short-term rental (STR)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="vesting">Intended Vesting</label>
+          <select id="vesting" name="vesting">
+            <option value="personal">Personal name</option>
+            <option value="llc">LLC / Business entity</option>
+            <option value="unsure">Unsure</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="prepayFlexibility">Prepayment Penalty Flexibility</label>
+          <select id="prepayFlexibility" name="prepayFlexibility">
+            <option value="flexible">Open to 3–5 yr prepay for sharper pricing</option>
+            <option value="1_2_yr">Prefer 1–2 yr prepay</option>
+            <option value="no_prepay">Prefer no prepayment penalty (0 yr)</option>
+            <option value="unsure">Unsure — compare options</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- SECTION 2: Borrower & Contact Basics -->
+    <fieldset>
+      <legend>2. Borrower &amp; Contact Basics</legend>
+      <div class="fgrid">
+        <div class="field">
+          <label for="borrowerName">Your Full Legal Name <span class="req">*</span></label>
+          <input type="text" id="borrowerName" name="borrowerName" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="coBorrowerName">Co-Borrower Full Legal Name (optional)</label>
+          <input type="text" id="coBorrowerName" name="coBorrowerName">
+        </div>
+        <div class="field">
+          <label for="email">Email Address <span class="req">*</span></label>
+          <input type="email" id="email" name="email" autocomplete="email">
+          <span class="hint">Provide email, mobile phone, or both.</span>
+        </div>
+        <div class="field">
+          <label for="phone">Mobile Phone <span class="req">*</span></label>
+          <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="e.g. 520-555-1234">
+        </div>
+        <div class="field">
+          <label for="preferredContact">Preferred Contact Method &amp; Best Time</label>
+          <input type="text" id="preferredContact" name="preferredContact" placeholder="e.g. Call or text afternoons">
+        </div>
+        <div class="field">
+          <label for="maritalStatus">Marital Status</label>
+          <select id="maritalStatus" name="maritalStatus">
+            <option value="">Select...</option>
+            <option value="married">Married</option>
+            <option value="unmarried">Unmarried</option>
+            <option value="separated">Separated</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="citizenship">Citizenship / Residency</label>
+          <select id="citizenship" name="citizenship">
+            <option value="us_citizen">U.S. Citizen</option>
+            <option value="permanent_resident">Permanent Resident</option>
+            <option value="non_permanent_resident">Non-Permanent Resident</option>
+            <option value="foreign_national">Foreign National</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="militaryVeteran">Military / Veteran Status (VA Eligibility)?</label>
+          <select id="militaryVeteran" name="militaryVeteran">
+            <option value="no">No</option>
+            <option value="yes">Yes — Veteran, Active Duty, or Surviving Spouse</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="fgrid cols-3" style="margin-top:14px">
+        <div class="field">
+          <label for="currentCity">Current Residence City</label>
+          <input type="text" id="currentCity" name="currentCity" placeholder="City only (no street address)">
+        </div>
+        <div class="field">
+          <label for="currentState">Current State</label>
+          <input type="text" id="currentState" name="currentState" maxlength="2" placeholder="AZ">
+        </div>
+        <div class="field">
+          <label for="currentZip">Current ZIP</label>
+          <input type="text" id="currentZip" name="currentZip" maxlength="10" placeholder="85704">
+        </div>
+      </div>
+
+      <div class="fgrid cols-3" style="margin-top:14px">
+        <div class="field">
+          <label for="housingStatus">Current Housing</label>
+          <select id="housingStatus" name="housingStatus">
+            <option value="own">Own</option>
+            <option value="rent">Rent</option>
+            <option value="living_rent_free">Living rent-free / family</option>
+          </select>
+        </div>
+        <div class="field" id="current-rent-wrap" hidden>
+          <label for="currentMonthlyRent">Current Monthly Rent ($)</label>
+          <input type="number" id="currentMonthlyRent" name="currentMonthlyRent" min="0" step="50">
+        </div>
+        <div class="field">
+          <label for="timeAtCurrentResidence">Time at Current Residence</label>
+          <select id="timeAtCurrentResidence" name="timeAtCurrentResidence">
+            <option value="2_plus_yrs">2+ years</option>
+            <option value="1_2_yrs">1–2 years</option>
+            <option value="under_1_yr">Under 1 year</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="fgrid" style="margin-top:14px">
+        <div class="field">
+          <label for="agentOrReferral">Real Estate Agent or Referral Source (optional)</label>
+          <input type="text" id="agentOrReferral" name="agentOrReferral" placeholder="Agent name + email or phone if working with one">
+        </div>
+        <div class="field">
+          <label for="age62Plus">Age 62+ (Reverse Mortgage / HECM Option)?</label>
+          <select id="age62Plus" name="age62Plus">
+            <option value="no">No / Not applicable</option>
+            <option value="yes">Yes — interested in seeing 62+ HECM options too</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- SECTION 3: Employment, Income & Credit Band -->
+    <fieldset>
+      <legend>3. Employment, Income &amp; Credit Band</legend>
+      <div class="fgrid" id="income-fields-wrap">
+        <div class="field">
+          <label for="employmentType">Primary Employment Type</label>
+          <select id="employmentType" name="employmentType">
+            <option value="w2_salaried">W-2 Salaried</option>
+            <option value="w2_hourly_variable">W-2 Hourly / Variable (OT, Bonus, Commission)</option>
+            <option value="self_employed_1099">Self-Employed / 1099 / Business Owner</option>
+            <option value="retired">Retired (Social Security / Pension)</option>
+            <option value="active_military">Active Military / VA</option>
+            <option value="investor_dscr">Investor / DSCR (no work income)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="timeInJob">Time in Current Job / Line of Work</label>
+          <select id="timeInJob" name="timeInJob">
+            <option value="2_plus_yrs">2+ years</option>
+            <option value="1_2_yrs">1–2 years</option>
+            <option value="under_1_yr">Under 1 year</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="grossAnnualIncome">Estimated Gross Annual Household Income ($)</label>
+          <input type="number" id="grossAnnualIncome" name="grossAnnualIncome" min="0" step="1000" placeholder="e.g. 125000">
+        </div>
+        <div class="field">
+          <label>Additional Income Types (optional)</label>
+          <div class="check-group">
+            <label><input type="checkbox" name="additionalIncome" value="bonus_ot_commission"> Bonus/OT/Comm.</label>
+            <label><input type="checkbox" name="additionalIncome" value="rental"> Rental</label>
+            <label><input type="checkbox" name="additionalIncome" value="ss_pension"> SS/Pension</label>
+            <label><input type="checkbox" name="additionalIncome" value="alimony_child_support"> Alimony/Child Support</label>
+            <label><input type="checkbox" name="additionalIncome" value="disability"> Disability</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="fgrid" style="margin-top:14px">
+        <div class="field">
+          <label for="creditBand">Self-Reported Credit Score Band</label>
+          <select id="creditBand" name="creditBand">
+            <option value="760+">760+</option>
+            <option value="720-759" selected>720–759</option>
+            <option value="680-719">680–719</option>
+            <option value="640-679">640–679</option>
+            <option value="620-639">620–639</option>
+            <option value="under_620">Under 620</option>
+            <option value="unsure">Unsure</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="recentCreditEvents">Major Credit Events in Last 4–7 Years?</label>
+          <select id="recentCreditEvents" name="recentCreditEvents">
+            <option value="no">No</option>
+            <option value="yes">Yes (Bankruptcy, Foreclosure, Short Sale, or Mortgage Lates)</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- SECTION 4: Assets & Other Real Estate -->
+    <fieldset>
+      <legend>4. Assets, Other Real Estate &amp; Notes</legend>
+      <div class="fgrid">
+        <div class="field">
+          <label for="liquidAssetsBand">Estimated Liquid Assets (Down Payment, Closing, Reserves)</label>
+          <select id="liquidAssetsBand" name="liquidAssetsBand">
+            <option value="">Select band (optional)...</option>
+            <option value="under_25k">Under $25,000</option>
+            <option value="25k_75k">$25,000 – $75,000</option>
+            <option value="75k_150k">$75,000 – $150,000</option>
+            <option value="150k_300k">$150,000 – $300,000</option>
+            <option value="300k_plus">$300,000+</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ownsOtherRealEstate">Own Other Real Estate (REO)?</label>
+          <select id="ownsOtherRealEstate" name="ownsOtherRealEstate">
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </div>
+        <div class="field" id="reo-count-wrap" hidden>
+          <label for="otherRealEstateCount">How Many Other Properties?</label>
+          <input type="number" id="otherRealEstateCount" name="otherRealEstateCount" min="1" max="50" value="1">
+        </div>
+        <div class="field full">
+          <label for="notes">Questions or Scenario Notes for George (optional)</label>
+          <textarea id="notes" name="notes" rows="3" placeholder="Anything else helpful for your call — please do not include SSN, DOB, or street addresses."></textarea>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="consent-box">
+      <label>
+        <input type="checkbox" id="consentToContact" name="consentToContact" required>
+        <span>I request that George Seeley (NMLS #182933) at Priority Lending, LLC (NMLS #142706) contact me by phone, text, or email about my mortgage scenario. I understand this questionnaire is not a formal mortgage application, rate quote, or commitment to lend, and does not authorize a credit pull.</span>
+      </label>
+    </div>
+
+    <div class="btns">
+      <button type="submit" id="submit-btn" class="btn">Send Scenario to George</button>
+      <a class="btn ghost" href="tel:5209779775">Or Call 520-977-9775</a>
+    </div>
+  </form>
+
+</div></div></section>
+</main>
+<footer class="site"><div class="wrap">
+<div class="cols">
+<div class="fcol"><p class="fh">George Seeley</p><p>Senior Mortgage Consultant<br>NMLS #182933<br>Licensed in Arizona and Texas</p>
+<p>Direct: <a href="tel:5209779775">520-977-9775</a><br>Main office: <a href="tel:5205311119">520-531-1119</a></p>
+<p><a href="https://wa.me/15209779775?text=Hi%20George%2C%20I%20have%20a%20question%20about%20a%20home%20loan." target="_blank" rel="noopener">Message George on WhatsApp</a><br><a href="mailto:gseeley@plmnow.com?subject=Question%20about%20a%20home%20loan&amp;body=Hi%20George%2C%20I%20have%20a%20question%20about%20a%20home%20loan.">Email George</a><br><a class="book-link" href="https://bookings.cloud.microsoft/bookwithme/user/f88b895638ec4ed3861300f0024ee538@plmnow.com/meetingtype/JWhEvWxzg02gy2_48STqYw2?anonymous&amp;ismsaljsauthenabled&amp;ep=mLinkFromTile" target="_blank" rel="noopener">Book a call</a></p>
+<!-- bru175-links --><p class="profile-links">Profiles: <a href="https://linkedin.com/in/george-seeley-5372718" target="_blank" rel="noopener me">George on LinkedIn</a><br><a href="https://www.nmlsconsumeraccess.org/EntityDetails.aspx/INDIVIDUAL/182933" target="_blank" rel="noopener">NMLS Consumer Access: George Seeley #182933</a></p>
+<p class="fh">Priority Lending, LLC</p><p>8035 N Oracle Rd<br>Tucson, AZ 85704</p>
+<ul><li><a href="https://www.prioritylendingmortgage.com/" target="_blank" rel="noopener">prioritylendingmortgage.com</a></li><li><a href="https://www.prioritylendingmortgage.com/privacy-policy/" target="_blank" rel="noopener">Priority Lending Privacy Policy</a></li></ul></div>
+<div class="fcol"><p class="fh">Explore</p><ul>
+<li><a href="loan-programs.html">Loan Programs</a></li><li><a href="calculators.html">Mortgage Calculators</a></li><li><a href="faq.html">FAQ</a></li><li><a href="about.html">About George</a></li><li><a href="testimonials.html">Testimonials</a></li><li><a href="apply.html">Apply / Get Pre-Approved</a></li><li><a href="contact.html">Contact</a></li><li><a href="/es/" lang="es" hreflang="es">Español</a></li><li><a href="disclosures.html">Privacy &amp; Disclosures</a></li></ul>
+<p class="fh">Areas</p><ul>
+<li><a href="tucson-mortgage-loan-officer.html">Tucson</a></li><li><a href="oro-valley-mortgage-loan-officer.html">Oro Valley</a></li><li><a href="marana-mortgage-loan-officer.html">Marana</a></li><li><a href="vail-mortgage-loan-officer.html">Vail</a></li><li><a href="arizona-mortgage-loan-officer/">Arizona (Statewide)</a></li><li><a href="texas-mortgage-loan-officer/">Texas</a></li></ul><p class="fh">Local loan guides</p><ul><li><a href="/fha-loans-tucson.html">FHA Loans in Tucson &amp; Oro Valley</a></li><li><a href="/va-loans-tucson.html">VA Home Loans in Tucson &amp; Davis-Monthan</a></li><li><a href="/dscr-loans-arizona.html">DSCR Investor Loans in Arizona</a></li><li><a href="/heloc-arizona.html">HELOC in Tucson &amp; Arizona</a></li><li><a href="/first-time-homebuyer-tucson.html">First-Time Homebuyers in Tucson</a></li><li><a href="/es/prestamos-fha-tucson.html" lang="es" hreflang="es">Préstamos FHA en Tucson (español)</a></li></ul></div>
+<div class="fcol fprog"><p class="fh">Loan programs</p><ul class="two"><li><a href="first-time-home-buyer-loans.html">First-Time Buyers</a></li><li><a href="down-payment-assistance.html">Down Payment Assistance</a></li><li><a href="fha-loans.html">FHA Loans</a></li><li><a href="va-loans.html">VA Loans</a></li><li><a href="usda-loans.html">USDA Loans</a></li><li><a href="conventional-loans.html">Conventional Loans</a></li><li><a href="jumbo-loans.html">Jumbo Loans</a></li><li><a href="new-construction-loans.html">New Construction</a></li><li><a href="buydown-loans.html">Buydown Loans</a></li><li><a href="bridge-loans.html">Bridge Loans</a></li><li><a href="reverse-mortgage-for-purchase.html">Reverse Mortgage for Purchase (62+)</a></li><li><a href="self-employed-loans.html">Self-Employed and Bank Statement Loans</a></li><li><a href="no-income-loans.html">No-Income Verification Loans</a></li><li><a href="doctor-loans.html">Doctor Loans</a></li><li><a href="itin-loans.html">ITIN Loans</a></li><li><a href="dscr-investor-loans.html">DSCR Investor Loans</a></li><li><a href="hard-money-fix-and-flip-loans.html">Hard Money and Fix-and-Flip</a></li><li><a href="land-loans.html">Land Loans</a></li><li><a href="specialty-property-loans.html">Manufactured, Renovation and Unique Properties</a></li><li><a href="heloc.html">HELOC</a></li><li><a href="refinance.html">Refinance</a></li></ul></div>
+<div class="fcol"><p class="fh">Licensing</p>
+<p>Priority Lending, LLC &middot; NMLS #142706 &middot; Arizona Mortgage Banker License #0910846.<br>George Seeley &middot; Individual NMLS #182933.</p>
+<p><a href="https://www.nmlsconsumeraccess.org/" target="_blank" rel="noopener">Verify on NMLS Consumer Access</a></p>
+<div class="eho"><img src="assets/img/eho.svg" alt="Equal Housing Opportunity logo" width="54" height="54" loading="lazy" decoding="async"><strong>Equal Housing Lender<br><span style="font-weight:300">Equal Housing Opportunity</span></strong></div></div>
+</div>
+<div class="legal">
+<p><strong>George Seeley is a loan officer at Priority Lending, LLC and originates loans through Priority Lending, LLC. This website is not an independent lender and is an advertisement of Priority Lending, LLC.</strong> Priority Lending, LLC, 8035 N Oracle Rd, Tucson, AZ 85704. NMLS #142706. Arizona Mortgage Banker License #0910846. George Seeley, NMLS #182933, licensed in Arizona and Texas. Equal Housing Lender. We are pledged to the letter and spirit of U.S. policy for the achievement of equal housing opportunity throughout the Nation.</p>
+<p>This is not a commitment to lend. All loans are subject to application, credit approval, underwriting and property approval. Programs and availability are subject to change without notice and may not be available in every situation or state. Testimonials reflect individual experiences and are not a guarantee of future results. Consumers can check licensing at <a href="https://www.nmlsconsumeraccess.org/" target="_blank" rel="noopener">NMLS Consumer Access</a>.</p>
+<p>Texas consumers: see the <a href="disclosures.html#texas">Texas complaint and recovery fund notice</a>. &copy; Priority Lending, LLC.</p>
+<p class="ga-opt"><button type="button" class="ga-opt-btn" data-ga-optout data-off="Opt out of analytics" data-on="Analytics off · Turn analytics back on">Opt out of analytics</button></p></div></div></footer>
+<details class="chat" id="chat"><summary><svg class="chat-ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg><span class="chat-label">Chat with George</span></summary><div class="chat-panel" role="group" aria-label="Chat with George"><p class="chat-title">How would you like to reach George?</p><a class="chat-opt" href="https://wa.me/15209779775?text=Hi%20George%2C%20I%20have%20a%20question%20about%20a%20home%20loan." target="_blank" rel="noopener">Chat on WhatsApp</a><a class="chat-opt alt" href="mailto:gseeley@plmnow.com?subject=Question%20about%20a%20home%20loan&amp;body=Hi%20George%2C%20I%20have%20a%20question%20about%20a%20home%20loan.">Email George</a><p class="chat-note">George will reply as soon as he can.</p></div></details>
+<script src="assets/site.js" defer></script>
+<script>
+(function(){
+  'use strict';
+  var form = document.getElementById('intake-form');
+  var errBox = document.getElementById('intake-error');
+  var confirmBox = document.getElementById('intake-confirm');
+  var submitBtn = document.getElementById('submit-btn');
+
+  var purposeEl = document.getElementById('purpose');
+  var occEl = document.getElementById('occupancy');
+  var timelineEl = document.getElementById('timeline');
+  var hoaEl = document.getElementById('hasHoa');
+  var housingEl = document.getElementById('housingStatus');
+  var reoEl = document.getElementById('ownsOtherRealEstate');
+
+  var branchPurchase = document.getElementById('branch-purchase');
+  var branchRefi = document.getElementById('branch-refi');
+  var branchDscr = document.getElementById('branch-dscr');
+  var incomeWrap = document.getElementById('income-fields-wrap');
+
+  function updateBranches() {
+    var p = purposeEl.value;
+    var o = occEl.value;
+    if (p === 'dscr' && o !== 'investment') {
+      occEl.value = 'investment';
+      o = 'investment';
+    }
+    branchPurchase.hidden = (p !== 'purchase');
+    branchRefi.hidden = !(p === 'rate_term_refi' || p === 'cash_out_refi' || p === 'heloc');
+    branchDscr.hidden = !(p === 'dscr' || o === 'investment');
+    // Hide W-2/employment income fields when pure DSCR
+    incomeWrap.hidden = (p === 'dscr');
+
+    document.getElementById('close-date-wrap').hidden = (timelineEl.value !== 'under_contract');
+    document.getElementById('hoa-amount-wrap').hidden = (hoaEl.value !== 'yes');
+    document.getElementById('current-rent-wrap').hidden = (housingEl.value !== 'rent');
+    document.getElementById('reo-count-wrap').hidden = (reoEl.value !== 'yes');
+  }
+
+  [purposeEl, occEl, timelineEl, hoaEl, housingEl, reoEl].forEach(function(el){
+    el.addEventListener('change', updateBranches);
+  });
+  updateBranches();
+
+  function numOrNull(id) {
+    var v = (document.getElementById(id).value || '').trim();
+    if (!v) return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  function strVal(id) {
+    return (document.getElementById(id).value || '').trim();
+  }
+
+  function showError(msg) {
+    errBox.textContent = msg;
+    errBox.hidden = false;
+    errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    errBox.hidden = true;
+
+    var consent = document.getElementById('consentToContact').checked;
+    var borrowerName = strVal('borrowerName');
+    var email = strVal('email');
+    var phone = strVal('phone');
+    var targetCity = strVal('targetCity');
+    var targetState = strVal('targetState');
+    var targetZip = strVal('targetZip');
+
+    if (!borrowerName) return showError('Please enter your full legal name.');
+    if (!email && !phone) return showError('Please provide at least an email address or mobile phone number.');
+    if (!targetCity || !targetState || !targetZip) return showError('Please enter the target property City, State, and ZIP (no street address).');
+    if (!consent) return showError('Please check the consent-to-contact box before submitting.');
+
+    var addlIncome = Array.prototype.slice.call(form.querySelectorAll('input[name="additionalIncome"]:checked')).map(function(cb){ return cb.value; });
+
+    var payload = {
+      website: strVal('website'),
+      consentToContact: true,
+      purpose: purposeEl.value,
+      occupancy: occEl.value,
+      propertyType: strVal('propertyType'),
+      timeline: strVal('timeline'),
+      targetCloseDate: strVal('targetCloseDate') || null,
+      targetCity: targetCity,
+      targetState: targetState,
+      targetZip: targetZip,
+      estimatedValue: numOrNull('estimatedValue'),
+      desiredLoanAmount: numOrNull('desiredLoanAmount'),
+      hasHoa: strVal('hasHoa'),
+      monthlyHoa: numOrNull('monthlyHoa'),
+      borrowerName: borrowerName,
+      coBorrowerName: strVal('coBorrowerName') || null,
+      email: email || null,
+      phone: phone || null,
+      preferredContact: strVal('preferredContact') || null,
+      maritalStatus: strVal('maritalStatus') || null,
+      citizenship: strVal('citizenship'),
+      militaryVeteran: strVal('militaryVeteran') === 'yes',
+      age62Plus: strVal('age62Plus') === 'yes',
+      currentResidence: {
+        city: strVal('currentCity') || null,
+        state: strVal('currentState').toUpperCase() || null,
+        zip: strVal('currentZip') || null,
+        housingStatus: strVal('housingStatus'),
+        monthlyRent: numOrNull('currentMonthlyRent'),
+        timeAtResidence: strVal('timeAtCurrentResidence')
+      },
+      agentOrReferral: strVal('agentOrReferral') || null,
+      creditBand: strVal('creditBand'),
+      recentCreditEvents: strVal('recentCreditEvents') === 'yes',
+      liquidAssetsBand: strVal('liquidAssetsBand') || null,
+      ownsOtherRealEstate: strVal('ownsOtherRealEstate') === 'yes',
+      otherRealEstateCount: strVal('ownsOtherRealEstate') === 'yes' ? numOrNull('otherRealEstateCount') : 0,
+      notes: strVal('notes') || null
+    };
+
+    if (purposeEl.value !== 'dscr') {
+      payload.employmentType = strVal('employmentType');
+      payload.timeInJob = strVal('timeInJob');
+      payload.grossAnnualIncome = numOrNull('grossAnnualIncome');
+      payload.additionalIncome = addlIncome;
+    }
+    if (purposeEl.value === 'purchase') {
+      payload.purchase = {
+        underContract: strVal('underContract') === 'yes',
+        firstTimeBuyer: strVal('firstTimeBuyer'),
+        downPaymentPct: numOrNull('downPaymentPct'),
+        downPaymentAmount: numOrNull('downPaymentAmount'),
+        downPaymentSource: strVal('downPaymentSource') || null
+      };
+      payload.downPaymentPct = payload.purchase.downPaymentPct;
+    }
+    if (purposeEl.value === 'rate_term_refi' || purposeEl.value === 'cash_out_refi' || purposeEl.value === 'heloc') {
+      payload.refi = {
+        currentFirstBalance: numOrNull('currentFirstBalance'),
+        currentSecondBalance: numOrNull('currentSecondBalance'),
+        currentRate: numOrNull('currentRate'),
+        currentMonthlyPayment: numOrNull('currentMonthlyPayment'),
+        goal: strVal('refiGoal'),
+        yearPurchased: numOrNull('yearPurchased'),
+        cashOutAmount: numOrNull('cashOutAmount'),
+        cashOutPurpose: strVal('cashOutPurpose') || null
+      };
+    }
+    if (purposeEl.value === 'dscr' || occEl.value === 'investment') {
+      payload.dscr = {
+        monthlyRent: numOrNull('dscrMonthlyRent'),
+        leaseStatus: strVal('leaseStatus'),
+        vesting: strVal('vesting'),
+        prepayFlexibility: strVal('prepayFlexibility')
+      };
+      payload.dscrMonthlyRent = payload.dscr.monthlyRent;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending...';
+
+    fetch('https://api.georgeseeley.com/v1/intake', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+    .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, status: r.status, data: j }; }); })
+    .then(function(res){
+      if (!res.ok || !res.data || !res.data.ok) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Scenario to George';
+        return showError((res.data && res.data.error) || 'Could not submit right now. Please call George directly at 520-977-9775.');
+      }
+      form.hidden = true;
+      var d = res.data;
+      document.getElementById('confirm-intro').textContent =
+        'Your scenario (ref: ' + (d.submissionId || 'received') + ') has been sent to George Seeley (NMLS #182933) at Priority Lending, LLC. George will follow up using your preferred contact method.';
+      var listEl = document.getElementById('confirm-fits');
+      listEl.innerHTML = '';
+      var progs = (d.scenarioFit && d.scenarioFit.programs) || [];
+      var shown = progs.filter(function(p){ return p.fit === 'likely' || p.fit === 'worth_reviewing' || p.fit === 'possible'; });
+      if (shown.length === 0) {
+        document.getElementById('confirm-fits-wrap').hidden = true;
+      } else {
+        shown.forEach(function(p){
+          var li = document.createElement('li');
+          var badge = document.createElement('span');
+          badge.className = 'fit-badge ' + p.fit;
+          badge.textContent = p.fit.replace('_', ' ');
+          var strong = document.createElement('strong');
+          strong.textContent = p.program + ': ';
+          li.appendChild(badge);
+          li.appendChild(strong);
+          li.appendChild(document.createTextNode(p.why));
+          listEl.appendChild(li);
+        });
+      }
+      if (d.calculatorUrl) {
+        document.getElementById('confirm-calc-link').href = d.calculatorUrl;
+      }
+      confirmBox.hidden = false;
+      confirmBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    })
+    .catch(function(){
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Send Scenario to George';
+      showError('Network error sending your scenario. Please call George directly at 520-977-9775.');
+    });
+  });
+})();
+</script>
+</body></html>
