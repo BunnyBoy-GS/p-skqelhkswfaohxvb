@@ -872,7 +872,12 @@
         document.getElementById('confirm-calc-link').href = d.calculatorUrl;
       }
       confirmBox.hidden = false;
-      confirmBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      requestAnimationFrame(function(){
+        var hdr = document.querySelector('header.site');
+        var offset = (hdr ? hdr.getBoundingClientRect().height : 84) + 24;
+        var top = confirmBox.getBoundingClientRect().top + window.pageYOffset - offset;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      });
     })
     .catch(function(){
       submitBtn.disabled = false;
