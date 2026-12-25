@@ -206,7 +206,8 @@
     afford:'aff', aff:'aff', affordability:'aff',
     refi:'refi', refinance:'refi',
     rentbuy:'rb', 'rent-buy':'rb', rb:'rb',
-    heloc:'heloc', 'home-equity':'heloc', equity:'heloc'
+    heloc:'heloc', 'home-equity':'heloc', equity:'heloc',
+    jumbo:'pay', 'jumbo-loan':'pay' // Dec 25, 2026: calc=jumbo opens Monthly payment with Jumbo defaults
   };
   var CANON_CALC_PARAM={pay:'payment', dscr:'dscr', cmp:'compare', aff:'afford', refi:'refi', rb:'rentbuy', heloc:'heloc'};
 
@@ -244,7 +245,7 @@
   }
   function parseShareParams(searchStr){
     var raw=String(searchStr||'').replace(/^\?/,'');
-    var out={calc:null, fields:{}, agent:'', prop:'', utm_source:'', utm_medium:'', utm_campaign:''};
+    var out={calc:null, jumbo:false, fields:{}, agent:'', prop:'', utm_source:'', utm_medium:'', utm_campaign:''};
     if(!raw) return out;
     var sp=new URLSearchParams(raw);
     sp.forEach(function(v, k){
@@ -254,6 +255,7 @@
       if(!clean) return;
       if(key==='calc'){
         out.calc=CALC_ALIASES[clean.toLowerCase()]||null;
+        out.jumbo=/^jumbo(-loan)?$/.test(clean.toLowerCase());
       }else if(key==='agent'){
         out.agent=sanitizeText(v, 60);
       }else if(key==='prop'){
@@ -328,13 +330,44 @@
     return true;
   }
 
+  // ---- Jumbo defaults (Dec 25, 2026) ----
+  // 2027 conforming 1-unit limit (Pima County / AZ floor, effective Jan 1, 2027): $855,400.
+  // At 20% down, a price above $1,069,250 produces a loan above $855,400, so it needs jumbo financing.
+  var JUMBO_CONFORMING_LIMIT_2027=855400;
+  var JUMBO_PRICE_THRESHOLD_2027=1069250;
+  var JUMBO_DOWN_PCT=20;
+  function priceNumber(v){
+    if(v==null) return NaN;
+    var t=String(v).replace(/[\$%,\s]/g,'');
+    return t===''?NaN:parseFloat(t);
+  }
+  function isJumboPrice(price){
+    var p=priceNumber(price);
+    return !isNaN(p) && p>JUMBO_PRICE_THRESHOLD_2027;
+  }
+  // Returns {jumbo, down, mi}: down = 20% of price (rounded to the dollar) unless the URL passed an
+  // explicit down payment; mi = 0 unless the URL passed an explicit MI. Non-jumbo returns jumbo:false.
+  function jumboDefaults(parsed){
+    var f=(parsed&&parsed.fields)||{}, c=parsed?parsed.calc:null;
+    var onPayment=(c==='pay'||!c);
+    var jumbo=!!(parsed&&parsed.jumbo) || (onPayment && isJumboPrice(f.price));
+    if(!jumbo) return {jumbo:false};
+    var out={jumbo:true, down:null, mi:null};
+    var p=priceNumber(f.price);
+    if(!f.down && !isNaN(p) && p>0) out.down=Math.round(p*JUMBO_DOWN_PCT/100);
+    if(!f.mi) out.mi=0;
+    return out;
+  }
+  function fmtWhole(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
   var API={
     pmt:pmt, pv:pv, balanceAfter:balanceAfter, round2:round2,
     calcPayment:calcPayment, calcAfford:calcAfford, calcRefi:calcRefi, calcRentBuy:calcRentBuy,
     calcDSCR:calcDSCR, calcCompare:calcCompare, calcHeloc:calcHeloc,
     convPmiAnnualRate:convPmiAnnualRate, fhaAnnualMipRate:fhaAnnualMipRate, vaFundingFeeRate:vaFundingFeeRate,
     parseLoans:parseLoans, loansParam:loansParam, sanitizeText:sanitizeText, slugify:slugify, parseShareParams:parseShareParams, buildShareUrl:buildShareUrl,
-    bannerText:bannerText, snapshotInputs:snapshotInputs, sameSnapshot:sameSnapshot, hasPrefillParams:hasPrefillParams
+    bannerText:bannerText, jumboDefaults:jumboDefaults, isJumboPrice:isJumboPrice,
+    JUMBO_CONFORMING_LIMIT_2027:JUMBO_CONFORMING_LIMIT_2027, JUMBO_PRICE_THRESHOLD_2027:JUMBO_PRICE_THRESHOLD_2027, snapshotInputs:snapshotInputs, sameSnapshot:sameSnapshot, hasPrefillParams:hasPrefillParams
   };
   if(typeof module!=='undefined'&&module.exports){ module.exports=API; }
   root.PLCalc=API;
@@ -868,6 +901,9 @@
       if(f.sell) setVal('rb-sell', f.sell);
     }
 
+    // Jumbo defaults (Dec 25, 2026): calc=jumbo, or calc=payment with a price above $1,069,250
+    applyJumboDefaults(p);
+
     if(c==='heloc'){
       if(f.value) setVal('heloc-value', f.value);
       if(f.mortgage) setVal('heloc-mortgage', f.mortgage);
@@ -891,6 +927,21 @@
     }else{
       setActiveCalc('pay');
     }
+  }
+
+  function applyJumboDefaults(p){
+    var j=jumboDefaults(p);
+    var note=$('jumbo-note');
+    if(!j.jumbo){ if(note) note.hidden=true; return false; }
+    if(j.down==null && !(p.fields&&p.fields.down)){
+      // No price in the URL (e.g. plain ?calc=jumbo): use 20% of the price shown in the form.
+      var shown=val('pay-price');
+      if(!isNaN(shown) && shown>0) j.down=Math.round(shown*JUMBO_DOWN_PCT/100);
+    }
+    if(j.down!=null) setVal('pay-down', fmtWhole(j.down));
+    if(j.mi!=null) setVal('pay-mi', String(j.mi));
+    if(note) note.hidden=false;
+    return true;
   }
 
   // ---- Reset to Pre-Qual Baseline (Dec 19, 2026) ----
