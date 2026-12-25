@@ -208,6 +208,10 @@
     </div>
   </div>
 
+  <div id="calc-prefill-banner" class="trid-banner" role="status" hidden>
+    Your calculator numbers are pre-filled below—just add your contact info and any details to send your scenario to George.
+  </div>
+
   <form id="intake-form" class="intake-form" novalidate>
     <!-- Honeypot field -->
     <div class="hp-field" aria-hidden="true">
@@ -790,6 +794,7 @@
       otherRealEstateCount: strVal('ownsOtherRealEstate') === 'yes' ? numOrNull('otherRealEstateCount') : 0,
       notes: strVal('notes') || null
     };
+    if (window.__intakeHandoff && window.__intakeHandoff.source) payload.source = window.__intakeHandoff.source;
 
     if (purposeEl.value !== 'dscr') {
       payload.employmentType = strVal('employmentType');
@@ -885,6 +890,120 @@
       showError('Network error sending your scenario. Please call George directly at 520-977-9775.');
     });
   });
+})();
+</script>
+<!-- calc-intake-handoff -->
+<script>
+(function(){
+  'use strict';
+  var STREET_RE = /\b(st|street|ave|avenue|rd|road|dr|drive|ln|lane|blvd|boulevard|way|ct|court|cir|circle|pl|place|pkwy|parkway|hwy|highway|ter|terrace|trl|trail|loop|sq|square|apt|unit|suite|ste)\b/i;
+  function cleanText(s, maxLen){
+    if (s == null) return '';
+    s = String(s).replace(/<[^>]*>/g, '').replace(/[<>]/g, '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim();
+    return s.length > maxLen ? s.slice(0, maxLen).trim() : s;
+  }
+  function looksLikeStreet(s){
+    s = String(s || '').trim();
+    if (!s) return false;
+    if (/^\d/.test(s)) return true;
+    if (/\d/.test(s) && STREET_RE.test(s)) return true;
+    if (/#|\b(apt|unit|suite|ste)\b/i.test(s)) return true;
+    return false;
+  }
+  function numParam(sp, key){
+    if (!sp.has(key)) return null;
+    var s = String(sp.get(key) || '').replace(/[$,%\s]/g, '');
+    if (!s) return null;
+    var n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+  function setIfEmpty(id, value){
+    var el = document.getElementById(id);
+    if (!el || value == null || value === '') return false;
+    if (String(el.value || '').trim() !== '') return false;
+    el.value = String(value);
+    return true;
+  }
+  function mapPurpose(raw){
+    var p = cleanText(raw, 40).toLowerCase().replace(/[\s-]+/g, '_');
+    if (p === 'purchase' || p === 'buy') return 'purchase';
+    if (p === 'refinance' || p === 'refi' || p === 'rate_term_refi' || p === 'rate_term') return 'rate_term_refi';
+    if (p === 'cash_out_refi' || p === 'cashout' || p === 'cash_out') return 'cash_out_refi';
+    if (p === 'heloc' || p === 'home_equity') return 'heloc';
+    if (p === 'dscr' || p === 'investor') return 'dscr';
+    return '';
+  }
+  function apply(){
+    var sp = new URLSearchParams(window.location.search || '');
+    // Never read address, street, prop, label, ssn, or dob into the form.
+    var filledScenario = false;
+    var purpose = mapPurpose(sp.get('purpose') || '');
+    var purposeEl = document.getElementById('purpose');
+    if (purpose && purposeEl) {
+      purposeEl.value = purpose;
+      purposeEl.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    var price = numParam(sp, 'price');
+    if (price != null && price > 0 && setIfEmpty('estimatedValue', Math.round(price))) filledScenario = true;
+
+    var down = numParam(sp, 'down');
+    var downPct = numParam(sp, 'downPct');
+    if (down == null && downPct == null && sp.has('downpayment')) down = numParam(sp, 'downpayment');
+    if (price != null && price > 0) {
+      if (down != null && downPct == null) downPct = Math.round(down / price * 10000) / 100;
+      if (downPct != null && down == null) down = Math.round(price * downPct / 100);
+    }
+    if (down != null && down >= 0 && setIfEmpty('downPaymentAmount', Math.round(down))) filledScenario = true;
+    if (downPct != null && downPct >= 0 && downPct < 100 && setIfEmpty('downPaymentPct', Math.round(downPct * 100) / 100)) filledScenario = true;
+
+    var hoa = numParam(sp, 'hoa');
+    if (hoa != null && hoa > 0) {
+      var hasHoa = document.getElementById('hasHoa');
+      if (hasHoa) {
+        hasHoa.value = 'yes';
+        hasHoa.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (setIfEmpty('monthlyHoa', Math.round(hoa))) filledScenario = true;
+    }
+
+    var balance = numParam(sp, 'balance');
+    if (balance != null && balance >= 0) setIfEmpty('currentFirstBalance', Math.round(balance));
+
+    var city = cleanText(sp.get('city') || '', 60);
+    if (city && !looksLikeStreet(city) && !/\d/.test(city)) setIfEmpty('targetCity', city);
+    var state = cleanText(sp.get('state') || '', 20).toUpperCase();
+    if (state === 'ARIZONA') state = 'AZ';
+    if (state === 'TEXAS') state = 'TX';
+    var stateEl = document.getElementById('targetState');
+    if (stateEl && (state === 'AZ' || state === 'TX' || state === 'OTHER')) stateEl.value = state;
+    var zip = cleanText(sp.get('zip') || '', 10);
+    if (/^\d{5}(-\d{4})?$/.test(zip)) setIfEmpty('targetZip', zip);
+
+    var refAgent = cleanText(sp.get('refAgent') || '', 120);
+    if (refAgent && looksLikeStreet(refAgent)) refAgent = '';
+    if (refAgent) {
+      filledScenario = true;
+      var note = 'Open-house flyer referral: ' + refAgent;
+      var notes = document.getElementById('notes');
+      if (notes && notes.value.indexOf(note) === -1) {
+        notes.value = notes.value ? (notes.value.replace(/\s+$/, '') + '\n' + note) : note;
+      }
+      var agentField = document.getElementById('agentOrReferral');
+      if (agentField && !String(agentField.value || '').trim()) agentField.value = refAgent;
+    }
+
+    var source = cleanText(sp.get('source') || '', 40);
+    if (source !== 'flyer-calc' && source !== 'calculator') source = '';
+    window.__intakeHandoff = { source: source || null, refAgent: refAgent || null };
+
+    if (filledScenario) {
+      var banner = document.getElementById('calc-prefill-banner');
+      if (banner) banner.hidden = false;
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
+  else apply();
 })();
 </script>
 </body></html>
