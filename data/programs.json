@@ -1,0 +1,236 @@
+{
+  "schema_version": "1.0.0",
+  "updated": "2026-12-25",
+  "disclaimer": "Informational program guidelines only. Not a rate quote, loan commitment, pre-approval, or offer to lend. All loans are subject to application, credit approval, underwriting, and property approval. Programs and availability may vary by state and investor.",
+  "limits": {
+    "as_of": "2027 baseline limits (Pima County / AZ floor)",
+    "conforming_1_unit": 855400,
+    "fha_1_unit_county": 556010
+  },
+  "contact": {
+    "loan_officer": "George Seeley",
+    "title": "Senior Mortgage Consultant",
+    "individual_nmls": "182933",
+    "company": "Priority Lending, LLC",
+    "company_nmls": "142706",
+    "az_license": "0910846",
+    "licensed_states": [
+      "AZ",
+      "TX"
+    ],
+    "office_address": "8035 N Oracle Rd, Tucson, AZ 85704",
+    "direct_phone": "520-977-9775",
+    "office_phone": "520-531-1119",
+    "website": "https://georgeseeley.com",
+    "intake_url": "https://georgeseeley.com/intake.html",
+    "calculators_url": "https://georgeseeley.com/calculators.html",
+    "booking_url": "https://bookings.cloud.microsoft/bookwithme/user/f88b895638ec4ed3861300f0024ee538@plmnow.com/meetingtype/JWhEvWxzg02gy2_48STqYw2?anonymous&ismsaljsauthenabled&ep=mLinkFromTile",
+    "nmls_consumer_access": "https://www.nmlsconsumeraccess.org/EntityDetails.aspx/INDIVIDUAL/182933"
+  },
+  "programs": [
+    {
+      "id": "conventional",
+      "name": "Conventional",
+      "purposes": [
+        "purchase",
+        "rate_term_refi",
+        "cash_out_refi"
+      ],
+      "occupancies": [
+        "primary",
+        "second_home",
+        "investment"
+      ],
+      "states": [
+        "AZ",
+        "TX"
+      ],
+      "max_1_unit_limit": 855400,
+      "typical_min_down_pct": "3% (first-time buyer primary) to 5% standard primary; 10% second home; 15%–25% investment",
+      "typical_credit_band": "620+ (stronger pricing tiers at 680–760+)",
+      "highlights": [
+        "Conforming 1-unit limit up to $855,400 (2027 baseline)",
+        "Private mortgage insurance (PMI) can be removed once equity reaches 20%",
+        "Available for primary residences, second homes, and investment properties"
+      ],
+      "guide_url": "https://georgeseeley.com/conventional-loans.html"
+    },
+    {
+      "id": "fha",
+      "name": "FHA",
+      "purposes": [
+        "purchase",
+        "rate_term_refi",
+        "cash_out_refi"
+      ],
+      "occupancies": [
+        "primary"
+      ],
+      "states": [
+        "AZ",
+        "TX"
+      ],
+      "max_1_unit_limit": 556010,
+      "typical_min_down_pct": "3.5% with 580+ credit score (subject to underwriting)",
+      "typical_credit_band": "580+ (some scenarios below 580 with 10% down)",
+      "highlights": [
+        "2027 Pima County / AZ floor 1-unit limit: $556,010",
+        "Flexible credit and debt-to-income guidelines compared to conventional",
+        "Allows gift funds and down payment assistance pairing for eligible primary buyers"
+      ],
+      "guide_url": "https://georgeseeley.com/fha-loans-tucson.html"
+    },
+    {
+      "id": "va",
+      "name": "VA",
+      "purposes": [
+        "purchase",
+        "rate_term_refi",
+        "cash_out_refi"
+      ],
+      "occupancies": [
+        "primary"
+      ],
+      "states": [
+        "AZ",
+        "TX"
+      ],
+      "max_1_unit_limit": null,
+      "typical_min_down_pct": "0% down for eligible veterans, active-duty service members, and qualifying surviving spouses with full entitlement",
+      "typical_credit_band": "Flexible (investor overlays typically start around 580–620)",
+      "highlights": [
+        "No monthly private mortgage insurance (PMI)",
+        "No loan limit cap with full VA entitlement",
+        "Supports BAH/base pay income calculation and VA IRRRL streamline refinances"
+      ],
+      "guide_url": "https://georgeseeley.com/va-loans-tucson.html"
+    },
+    {
+      "id": "jumbo",
+      "name": "Jumbo",
+      "purposes": [
+        "purchase",
+        "rate_term_refi",
+        "cash_out_refi"
+      ],
+      "occupancies": [
+        "primary",
+        "second_home",
+        "investment"
+      ],
+      "states": [
+        "AZ",
+        "TX"
+      ],
+      "min_1_unit_loan": 855401,
+      "typical_min_down_pct": "10%–20%+ depending on loan size, occupancy, and reserves",
+      "typical_credit_band": "680–700+ typical; strongest options at 720–760+",
+      "highlights": [
+        "Financing above the $855,400 conforming 1-unit limit",
+        "Full-doc and non-QM jumbo options available through multiple wholesale/correspondent investors",
+        "Reserve requirements vary by loan amount and occupancy"
+      ],
+      "guide_url": "https://georgeseeley.com/jumbo-loans.html"
+    },
+    {
+      "id": "dscr",
+      "name": "DSCR (Investor Cash-Flow)",
+      "purposes": [
+        "purchase",
+        "rate_term_refi",
+        "cash_out_refi",
+        "dscr"
+      ],
+      "occupancies": [
+        "investment"
+      ],
+      "states": [
+        "AZ",
+        "TX"
+      ],
+      "typical_min_down_pct": "20%–25% typical for investment purchases",
+      "typical_credit_band": "640–680+ typical (stronger terms at 700–760+)",
+      "highlights": [
+        "Qualifies primarily on property rental cash flow (DSCR ratio) rather than personal W-2 or tax return income",
+        "Personal name or LLC vesting options available",
+        "Flexible 0–5 year prepayment penalty structures for investor pricing"
+      ],
+      "guide_url": "https://georgeseeley.com/dscr-loans-arizona.html"
+    },
+    {
+      "id": "bank_statement_non_qm",
+      "name": "Bank Statement / Non-QM",
+      "purposes": [
+        "purchase",
+        "rate_term_refi",
+        "cash_out_refi"
+      ],
+      "occupancies": [
+        "primary",
+        "second_home",
+        "investment"
+      ],
+      "states": [
+        "AZ",
+        "TX"
+      ],
+      "typical_min_down_pct": "10%–20% depending on credit score, occupancy, and documentation",
+      "typical_credit_band": "620–660+ typical (stronger terms at 700+)",
+      "highlights": [
+        "Designed for self-employed borrowers, 1099 contractors, and business owners",
+        "Uses 12 or 24 months of personal or business bank statements instead of traditional tax returns",
+        "Also includes P&L-only, 1099-only, and asset-depletion options"
+      ],
+      "guide_url": "https://georgeseeley.com/self-employed-loans.html"
+    },
+    {
+      "id": "heloc",
+      "name": "HELOC / Home Equity",
+      "purposes": [
+        "heloc",
+        "cash_out_refi"
+      ],
+      "occupancies": [
+        "primary",
+        "second_home",
+        "investment"
+      ],
+      "states": [
+        "AZ",
+        "TX"
+      ],
+      "typical_min_down_pct": "Equity-based (typically up to 80%–85% CLTV depending on occupancy and state)",
+      "typical_credit_band": "640–680+ typical",
+      "highlights": [
+        "Tap home equity without replacing an existing low-rate first mortgage",
+        "Useful for renovations, debt consolidation, or bridge liquidity",
+        "Note: Texas homestead equity loans (Section 50(a)(6)) carry specific state rules"
+      ],
+      "guide_url": "https://georgeseeley.com/heloc-arizona.html"
+    },
+    {
+      "id": "reverse_mortgage",
+      "name": "Reverse Mortgage (HECM / HECM for Purchase)",
+      "purposes": [
+        "purchase",
+        "rate_term_refi",
+        "cash_out_refi"
+      ],
+      "occupancies": [
+        "primary"
+      ],
+      "states": [
+        "AZ",
+        "TX"
+      ],
+      "typical_min_down_pct": "Age- and equity-based (borrowers 62+)",
+      "typical_credit_band": "Financial assessment required (property taxes, insurance, and HOA must be maintained)",
+      "highlights": [
+        "For homeowners and homebuyers age 62 and older on a primary residence",
+        "Available both to access equity in a current home and to purchase a new primary home (HECM for Purchase)",
+        "HUD-approved counseling is required before formal application"
+      ],
+      "guide_url": "https://georgeseeley.com/reverse-mortgage-for-purchase.html"
+    }
+  ]
+}
