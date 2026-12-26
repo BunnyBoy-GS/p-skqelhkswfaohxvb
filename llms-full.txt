@@ -935,3 +935,12 @@ In Texas, closings are typically handled by a title company rather than an attor
 - [TRID-Safe Pre-Application Questionnaire](https://georgeseeley.com/intake.html): Quick borrower intake form for Purchase, Refinance, HELOC, and DSCR scenarios. Omits SSN, date of birth, and street addresses (City/State/ZIP only) so it never triggers a formal application or credit inquiry.
 - [Anonymous Scenario Fit API (POST)](https://api.georgeseeley.com/v1/scenario-check): Read-only, PII-free JSON endpoint that returns preliminary loan program fits and a Reg-Z-safe calculator URL.
 - [Public Mortgage MCP Endpoint (POST)](https://api.georgeseeley.com/mcp): Streamable HTTP JSON-RPC 2.0 MCP server exposing `list_loan_programs` and `check_loan_scenario` for AI assistants.
+
+<!-- dscr-city-pages-1225 -->
+## DSCR city pages and rental market guides (added Dec 25, 2026)
+- [Flagstaff DSCR Loans](https://georgeseeley.com/flagstaff-dscr-loans.html): DSCR loans for Flagstaff, AZ investment properties, including short-term rentals, cabins, and NAU-area rentals. George Seeley is licensed in Arizona.
+- [Brownsville DSCR Loans](https://georgeseeley.com/brownsville-dscr-loans.html): DSCR loans for Brownsville, TX long-term rental properties in the Rio Grande Valley. George Seeley is licensed in Texas.
+- [Killeen DSCR Loans](https://georgeseeley.com/killeen-dscr-loans.html): DSCR loans for Killeen, TX rental properties near Fort Hood (formerly Fort Cavazos). George Seeley is licensed in Texas.
+- [Flagstaff Rental Market & Value-Add Guide](https://georgeseeley.com/flagstaff-rental-market-guide.html): Flagstaff, AZ rental market guide: seasonal and NAU demand, short-term vs. mid-term rentals, mountain-property upgrades, and DSCR.
+- [Brownsville Rental Market & Rehab Guide](https://georgeseeley.com/brownsville-rental-market-guide.html): Brownsville, TX rental market guide: Rio Grande Valley demand, rent-to-price math, rehab upgrades, and windstorm insurance awareness.
+- [Killeen Rental Market & Value-Add Guide](https://georgeseeley.com/killeen-rental-market-guide.html): Killeen, TX rental market guide: Fort Hood PCS demand, BAH-aligned rents, durable military-tenant upgrades, and DSCR.
