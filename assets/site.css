@@ -472,3 +472,18 @@ table.cmp-table tbody th{background:#f4f6f8;font-weight:600;color:#15385c}
  .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table [data-label]:not([data-label=""])::before{content:attr(data-label);display:block;font-family:'Montserrat',sans-serif;font-weight:600;font-size:.76rem;line-height:1.4;letter-spacing:.03em;text-transform:uppercase;color:#5b6770;margin:0 0 2px}
  .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table > tbody > tr > th[scope=row][data-label]:not([data-label=""])::before{color:#d6e4f0}
 }
+
+/* Dec 28, 2026: guide-page comparison tables fit their column on desktop (900px and up).
+   Calculator comparison styles reuse .cmp-table and were forcing nowrap, right alignment, and bold Montserrat on the guide tables,
+   which made them wider than the column and scroll sideways. Calculator tables (.cmp-desktop-only) are not affected. Mobile stacked layout unchanged. */
+@media (min-width:900px){
+ .cmp-table-wrap:not(.cmp-desktop-only){overflow-x:visible;max-width:100%}
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table{width:100%;min-width:0;max-width:100%;table-layout:fixed;background:#fff}
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table th,
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table td{white-space:normal;overflow-wrap:break-word;text-align:left;vertical-align:top;font-family:'Poppins',Arial,sans-serif}
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table tbody td{font-weight:300;color:var(--text);font-size:.9rem}
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table thead th{font-family:'Montserrat',Arial,sans-serif;font-weight:600}
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table tbody th{font-weight:600}
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table tr > :first-child{width:20%}
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table:has(thead th:nth-child(4)) tr > :first-child{width:18%}
+}
