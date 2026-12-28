@@ -456,3 +456,19 @@ table.cmp-table th,table.cmp-table td{border:1px solid #e4e9ee;padding:9px 12px;
 table.cmp-table thead th{background:#15385c;color:#fff;font-weight:600}
 table.cmp-table tbody th{background:#f4f6f8;font-weight:600;color:#15385c}
 .guide-links{margin:8px 0 0}
+
+/* Dec 28, 2026: guide-page comparison tables stack vertically on phones and small tablets (no sideways scrolling).
+   Each stacked cell shows its column label from data-label. Calculator comparison tables (.cmp-desktop-only) are not affected. Desktop layout unchanged. */
+@media (max-width:899px){
+ .cmp-table-wrap:not(.cmp-desktop-only){overflow-x:visible;max-width:100%}
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table{display:block;width:100%;min-width:0;border:0;background:transparent}
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table > thead{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table > tbody{display:block}
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table > tbody > tr{display:block;background:#fff;border:1px solid #d6e4f0;border-radius:4px;margin:0 0 14px;overflow:hidden}
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table > tbody > tr > th,
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table > tbody > tr > td{display:block;width:auto;box-sizing:border-box;text-align:left;white-space:normal;overflow-wrap:anywhere;border:0;border-bottom:1px solid #e4e9ee;padding:10px 14px;font-size:.92rem}
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table > tbody > tr > :last-child{border-bottom:0}
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table > tbody > tr > th[scope=row]{background:#15385c;color:#fff;font-family:'Montserrat',sans-serif;font-weight:600;font-size:.98rem}
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table [data-label]:not([data-label=""])::before{content:attr(data-label);display:block;font-family:'Montserrat',sans-serif;font-weight:600;font-size:.76rem;line-height:1.4;letter-spacing:.03em;text-transform:uppercase;color:#5b6770;margin:0 0 2px}
+ .cmp-table-wrap:not(.cmp-desktop-only) > table.cmp-table > tbody > tr > th[scope=row][data-label]:not([data-label=""])::before{color:#d6e4f0}
+}
