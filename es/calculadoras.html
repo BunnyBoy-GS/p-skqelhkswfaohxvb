@@ -248,7 +248,11 @@ if(document.readyState==="complete")arm();else window.addEventListener("load",ar
   }
  ]
 }</script>
-<style>.lang-toggle{display:inline-flex;gap:8px;align-items:center;margin:18px 0 0;font-size:.92rem}.lang-toggle a{font-weight:600}.lang-toggle .cur{font-weight:600;text-decoration:underline}</style>
+<style>.lang-toggle{display:inline-flex;gap:8px;align-items:center;margin:18px 0 0;font-size:.92rem}.lang-toggle a{font-weight:600}.lang-toggle .cur{font-weight:600;text-decoration:underline}
+/* Dec 29, 2026: show the full generated agent link (wraps instead of clipping on phones) */
+.agent-builder .ab-out textarea#ab-output{display:block;width:100%;box-sizing:border-box;margin:0;padding:11px 12px;border:1px solid #b9c3cd;border-radius:4px;font:400 15px/1.45 'Poppins',sans-serif;background:var(--bg);color:#303030;flex:1 1 320px;min-width:0;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;field-sizing:content;min-height:46px}
+@media(max-width:699px){.agent-builder .ab-out textarea#ab-output{flex:1 1 auto}}
+</style>
 </head>
 <body>
 <div class="topbar"><div class="wrap"><span>George Seeley &middot; Oficial de Préstamos Hipotecarios &middot; NMLS #182933 &middot; Priority Lending, LLC &middot; Tucson, AZ</span><span>Llame a George: <a href="tel:5209779775">520-977-9775</a></span></div></div>
@@ -359,7 +363,7 @@ if(document.readyState==="complete")arm();else window.addEventListener("load",ar
 <label for="ab-prop">Etiqueta de propiedad / oferta (opcional)<input type="text" id="ab-prop" maxlength="80" placeholder="ej. 456 Oak St o Precalificación" autocomplete="off"></label>
 </div>
 <p class="note" id="ab-banner-preview" style="margin:12px 0 0"></p>
-<div class="ab-out"><input type="text" id="ab-output" readonly aria-label="Enlace de calculadora generado para el agente"><button type="button" class="calc-btn primary" id="ab-copy">Copiar enlace para agente</button></div>
+<div class="ab-out"><textarea id="ab-output" readonly rows="2" aria-label="Enlace de calculadora generado para el agente"></textarea><button type="button" class="calc-btn primary" id="ab-copy">Copiar enlace para agente</button></div>
 <div class="ab-qr-row"><button type="button" class="calc-btn" id="ab-qr">Descargar QR para volante (PNG)</button></div>
 <div class="ab-qr-preview" id="ab-qr-preview" hidden><canvas id="ab-qr-canvas" width="640" height="640" role="img" aria-label="Código QR del enlace generado"></canvas><p class="note" id="ab-qr-status" style="margin:8px 0 4px"></p><p class="ab-qr-url" id="ab-qr-url"></p><a class="calc-btn primary" id="ab-qr-download" download="flyer-qr.png" href="#">Guardar QR en PNG</a></div>
 </div>
@@ -421,4 +425,8 @@ if(document.readyState==="complete")arm();else window.addEventListener("load",ar
 <p class="ga-opt"><button type="button" class="ga-opt-btn" data-ga-optout data-off="No permitir análisis" data-on="Análisis desactivado · Activar análisis" lang="es">No permitir análisis</button></p></div></div></footer>
 <details class="chat" id="chat"><summary><svg class="chat-ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg><span class="chat-label">Chatear con George</span></summary><div class="chat-panel" role="group" aria-label="Chatear con George"><p class="chat-title">¿Cómo desea comunicarse con George?</p><a class="chat-opt" href="https://wa.me/15209779775?text=Hola%20George%2C%20tengo%20una%20pregunta%20sobre%20un%20pr%C3%A9stamo%20hipotecario." target="_blank" rel="noopener">Chatear por WhatsApp</a><a class="chat-opt alt" href="mailto:gseeley@plmnow.com?subject=Pregunta%20sobre%20un%20pr%C3%A9stamo%20hipotecario%20%28en%20espa%C3%B1ol%29&amp;body=Hola%20George%2C%20tengo%20una%20pregunta%20sobre%20un%20pr%C3%A9stamo%20hipotecario.">Enviar un correo a George</a><p class="chat-note" lang="es">George responde por escrito para que sus mensajes puedan traducirse. Puede escribirle en español.</p></div></details>
 <script src="../assets/site.js" defer></script>
+<script>
+/* Dec 29, 2026: size the agent link box to its wrapped content where field-sizing is not supported */
+(function(){var t=document.getElementById('ab-output');if(!t||t.tagName!=='TEXTAREA')return;function fit(){if(!t.offsetParent&&t.getClientRects().length===0)return;t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}var d=document.getElementById('agent-builder');if(d)d.addEventListener('toggle',function(){setTimeout(fit,0);});['input','change'].forEach(function(ev){if(d)d.addEventListener(ev,function(){setTimeout(fit,0);});});window.addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);setTimeout(fit,0);})();
+</script>
 </body></html>
